@@ -1,6 +1,6 @@
 # ADR 0003: One web page is both the website and the HDMI display
 
-- Status: Proposed (needs Mike's sign-off). Matches Q2 default in the vault.
+- Status: Accepted (Mike, 2026-11-28)
 - Date: 2026-11-28
 
 ## Context

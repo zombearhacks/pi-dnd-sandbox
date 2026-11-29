@@ -25,7 +25,7 @@ def main():
     run.add_argument("--save", default="main")
     run.add_argument("--new", action="store_true", help="wipe this save and start a new world")
     run.add_argument("--seed", type=int)
-    run.add_argument("--tick", type=float, help="override seconds per tick")
+    run.add_argument("--tick", type=float, help="override seconds per tick at the default speed")
     run.add_argument("--port", type=int)
     run.add_argument("--quiet", action="store_true")
     sim = sub.add_parser("sim", help="run headless as fast as possible (balance testing)")
@@ -63,7 +63,7 @@ def main():
         return
 
     if a.tick:
-        content.cfg["sim"]["tick_seconds"] = a.tick
+        content.cfg["sim"]["speeds"][content.cfg["sim"]["default_speed"]] = a.tick
     eng = Engine(content, store, seed=a.seed, verbose=not a.quiet)
     srv = content.cfg["server"]
     port = a.port or srv["port"]

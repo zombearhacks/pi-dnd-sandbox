@@ -1,6 +1,6 @@
 # ADR 0001: Python, standard library only
 
-- Status: Proposed (needs Mike's sign-off)
+- Status: Accepted (Mike, 2026-11-28)
 - Date: 2026-11-28
 
 ## Context

@@ -5,22 +5,23 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import insights
 from .gods import KINDS
 from .store import reader
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 
 STATS_SQL = {
-    "d20": "SELECT natural AS k, COUNT(*) AS n FROM rolls WHERE actor_kind='hero' GROUP BY natural ORDER BY natural",
-    "bands": "SELECT band AS k, COUNT(*) AS n FROM rolls WHERE actor_kind='hero' GROUP BY band ORDER BY n DESC",
+    "d20": "SELECT natural AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' GROUP BY natural ORDER BY natural",
+    "bands": "SELECT band AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' GROUP BY band ORDER BY n DESC",
     "kills_by_monster": "SELECT monster_kind AS k, COUNT(*) AS n FROM kills GROUP BY monster_kind ORDER BY n DESC LIMIT 12",
     "deaths_by_class": "SELECT class AS k, COUNT(*) AS n FROM heroes WHERE fate IS NOT NULL GROUP BY class ORDER BY n DESC",
     "deaths_by_level": "SELECT final_level AS k, COUNT(*) AS n FROM heroes WHERE fate IS NOT NULL GROUP BY final_level ORDER BY final_level",
     "quest_outcomes": "SELECT status AS k, COUNT(*) AS n FROM quests GROUP BY status ORDER BY n DESC",
     "quests_by_difficulty": "SELECT difficulty AS k, ROUND(100.0*SUM(status='done')/COUNT(*),1) AS n FROM quests WHERE status!='active' GROUP BY difficulty ORDER BY difficulty",
-    "luckiest": """SELECT h.name || ' (' || h.class || ')' AS k, ROUND(AVG(r.natural),2) AS n FROM rolls r
-                   JOIN heroes h ON h.id=r.actor_id WHERE r.actor_kind='hero' GROUP BY r.actor_id
-                   HAVING COUNT(*) >= 50 ORDER BY n DESC LIMIT 8""",
+    "luckiest": """SELECT h.name || ' (' || h.class || ')' AS k, ROUND(1.0*SUM(r.natural*r.n)/SUM(r.n),2) AS n
+                   FROM roll_counts r JOIN heroes h ON h.id=r.actor_id WHERE r.actor_kind='hero' GROUP BY r.actor_id
+                   HAVING SUM(r.n) >= 50 ORDER BY n DESC LIMIT 8""",
     "top_killers": """SELECT h.name || ' (' || h.class || ')' AS k, COUNT(*) AS n FROM kills k JOIN heroes h ON h.id=k.hero_id
                       GROUP BY k.hero_id ORDER BY n DESC LIMIT 8""",
     "gold_by_reason": "SELECT reason AS k, SUM(amount) AS n FROM gold WHERE reason NOT LIKE 'quest %' GROUP BY reason ORDER BY ABS(SUM(amount)) DESC LIMIT 10",
@@ -52,6 +53,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, self.engine.public)
         if path == "/api/stats":
             return self.send(200, self.stats())
+        if path == "/api/insights":
+            return self.send(200, self.insights())
         if path == "/":
             path = "/index.html"
         f = (WEB / path.lstrip("/")).resolve()
@@ -83,6 +86,21 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             db.close()
         Handler._stats_cache = (time.monotonic(), out)
+        return out
+
+
+    _insights_cache = (0, None)
+
+    def insights(self):
+        ts, cached = Handler._insights_cache
+        if cached is not None and time.monotonic() - ts < 30:
+            return cached
+        db = reader(self.db_path)
+        try:
+            out = insights.compute(db, self.engine.public)
+        finally:
+            db.close()
+        Handler._insights_cache = (time.monotonic(), out)
         return out
 
 

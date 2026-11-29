@@ -18,9 +18,9 @@
 </header>
 
 <main class="grid">
-  <section class="panel map-panel">
-    <h2>WORLD <span id="loc" class="dim"></span></h2>
-    <pre id="map" class="map"></pre>
+  <section class="panel view-panel">
+    <h2 id="viewhead">WORLD</h2>
+    <div class="viewport"><canvas id="view"></canvas></div>
     <div id="mods" class="mods"></div>
   </section>
 
@@ -34,19 +34,14 @@
     <ol id="ticker" class="ticker"></ol>
   </section>
 
-  <section class="panel quest-panel">
-    <h2 id="qhead">QUEST</h2>
-    <div id="quest"></div>
+  <section class="panel story-panel">
+    <h2 id="storyhead">THE STORY</h2>
+    <div id="story" class="story"></div>
   </section>
 
-  <section class="panel records-panel">
-    <h2>RECORDS</h2>
-    <dl id="records" class="records"></dl>
-  </section>
-
-  <section class="panel memorial-panel">
-    <h2>☠ MEMORIAL</h2>
-    <ol id="memorial" class="memorial"></ol>
+  <section class="panel info-panel">
+    <h2><span id="infohead">RECORDS</span> <span id="infodots" class="dots"></span></h2>
+    <div id="info" class="info"></div>
   </section>
 </main>
 
@@ -64,9 +59,11 @@
   <button data-k="night">☾ Night</button>
   <button data-k="day">☀ Day</button>
   <button data-k="motion">👁 Watch</button>
+  <button data-k="speed">⏩ Speed</button>
 </div>
 
 <div id="flash" class="flash" hidden></div>
+<script src="sprites.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

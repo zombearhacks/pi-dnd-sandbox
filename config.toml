@@ -2,7 +2,9 @@
 # Game content (classes, monsters, items...) lives in data/*.toml.
 
 [sim]
-tick_seconds = 2.0          # real seconds per engine step
+speeds = [10.0, 5.0, 2.0, 0.4]   # real seconds per engine step: slow, normal, fast, turbo
+speed_names = ["SLOW", "NORMAL", "FAST", "TURBO"]
+default_speed = 1                # index into speeds; the god panel / `s` key cycles it
 save_every_seconds = 30     # how often state + logs are flushed to SQLite (SD card wear)
 seed = 0                    # 0 = random seed for a new save
 map_width = 64
@@ -46,13 +48,18 @@ chance_per_tick = 0.0004    # super rare world-changing events
 source = "clock"            # "clock" (in-game hours) or "sensor" (light sensor / god panel)
 monster_level_bonus = 1
 
+[retention]
+keep_days = 14              # real days of full detail kept in the live DB
+archive = true              # gzip old rows to saves/archive/<save>/ before purging
+maintenance_hour = 4        # local hour the nightly archive/purge runs
+
 [server]
 host = "0.0.0.0"
 port = 8080
 
 [gpio]
 enabled = false
-# BCM pin -> input kind. Kinds: encounter loot bless recruit smite twist difficulty_up difficulty_down night day
+# BCM pin -> input kind. Kinds: encounter loot bless recruit smite twist difficulty_up difficulty_down night day speed
 buttons = { 17 = "encounter", 27 = "loot", 22 = "bless" }
 led_ok = 5
 led_down = 6

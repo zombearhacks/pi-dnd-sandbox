@@ -1,5 +1,7 @@
 artifacts = ["Sunken Crown", "Ember Chalice", "Saint's Finger", "Map of Teeth", "Glass Heart", "Iron Psalter", "Witchbone Flute", "Starmetal Key", "Drowned Bell", "Tallow Idol"]
 
+relations = ["brother", "daughter", "oldest friend", "husband", "apprentice", "prize ox", "mother", "twin"]
+
 # Quest templates. {monster} {site} {npc} {town} {item} get filled in.
 # mix = weights for non-final encounter kinds. The last step is always `final`.
 
@@ -8,36 +10,66 @@ kind = "slay"
 title = "Slay the {monster} of {site}"
 mix = { combat = 3, trap = 1, obstacle = 1 }
 final = "boss"
+hooks = [
+  "{giver} lost {relation} to the {monster} that prowls {site}.",
+  "The {monster} of {site} has been carrying off livestock from {town}. {giver} wants it ended for good.",
+  "Every night the {monster} of {site} comes a little closer to {town}. {giver} can't sleep.",
+]
 
 [[quests]]
 kind = "fetch"
 title = "Recover the {item} from {site}"
 mix = { combat = 2, trap = 2, puzzle = 2 }
 final = "boss"
+hooks = [
+  "{giver} swears the {item} was stolen and hidden in {site}. Worth a fortune, or a curse.",
+  "The {item} belonged to {giver}'s family for nine generations, until it was lost in {site}.",
+  "A dying pilgrim told {giver} where the {item} lies: deep in {site}.",
+]
 
 [[quests]]
 kind = "bounty"
 title = "Collect the bounty on {npc}"
 mix = { combat = 2, social = 2, obstacle = 1 }
 final = "boss"
+hooks = [
+  "{npc} robbed {giver} blind and fled toward {site}. There's a price on their head.",
+  "{npc} burned a barn in {town} with a family inside. {giver} wants them brought to justice.",
+  "{npc} sold {town} out to raiders. {giver} is paying to settle it.",
+]
 
 [[quests]]
 kind = "clear"
 title = "Clear out {site}"
 mix = { combat = 4, trap = 1 }
 final = "boss"
+hooks = [
+  "{site} is crawling with {monster}s, and {town}'s trade road runs right past it.",
+  "Something woke the {monster}s of {site}. {giver} needs the road safe before the harvest.",
+  "{giver}'s caravan never came back from {site}. The {monster}s did.",
+]
 
 [[quests]]
 kind = "investigate"
 title = "Investigate the whispers at {site}"
 mix = { puzzle = 2, social = 1, combat = 2, trap = 1 }
 final = "boss"
+hooks = [
+  "Lights burn at {site} every night. Folk who go to look don't come back. {giver} wants answers.",
+  "{giver}'s {relation} wandered into {site} sleepwalking and came out speaking in tongues.",
+  "Bells ring from {site}, though it has no bells. {giver} is afraid.",
+]
 
 [[quests]]
 kind = "shakedown"
 title = "Shake down {npc} for {town}'s debts"
 mix = { social = 3, combat = 1 }
 final = "social"
+hooks = [
+  "{npc} owes {town} a great deal of coin and is hiding behind hired muscle.",
+  "{npc} has been skimming from {giver} for years. Time to collect.",
+  "{npc} cheated half of {town} at dice. {giver} wants the money back, politely or not.",
+]
 
 
 # Skill encounters. stat = what's tested. fail = damage dice to the roller (or "party" to hit everyone).

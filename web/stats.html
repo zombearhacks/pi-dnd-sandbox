@@ -25,10 +25,15 @@
   .d20 span { text-align: center; font-size: 14px; color: var(--dim); }
   .d20 div:hover i { outline: 2px solid var(--text); }
   .back { margin-left: auto; }
+  .findings { margin: 12px 12px 0; }
+  .insights { columns: 2 360px; margin: 0; padding-left: 1em; }
+  .insights li { break-inside: avoid; margin-bottom: 8px; }
+  .insights b { color: var(--gold); font-weight: normal; }
 </style>
 </head>
 <body>
 <header class="bar"><h1>📊 SANDBOX STATS</h1><span class="dim">Every roll, kill and coin since day 1. Refreshes every 30s.</span><a class="navlink back" href="/">‹ TRACKER</a></header>
+<section class="panel findings"><h2>WHAT THE DATA SAYS</h2><ul id="findings" class="insights"><li class="dim">Crunching...</li></ul></section>
 <main class="charts" id="charts"></main>
 <script>
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -57,6 +62,12 @@ function d20(rows) {
   return `<div class="d20">${Array.from({ length: 20 }, (_, i) => i + 1).map((k) =>
     `<div title="nat ${k}: ${by[k] || 0} rolls"><i class="${k === 1 || k === 20 ? "edge" : ""}" style="height:${(100 * (by[k] || 0)) / max}%"></i><span>${k}</span></div>`).join("")}</div>`;
 }
+async function loadFindings() {
+  const f = await (await fetch("/api/insights")).json();
+  document.getElementById("findings").innerHTML = f.map((i) => `<li><b>${esc(i.title)}.</b> ${esc(i.text)}</li>`).join("")
+    || `<li class="dim">Not enough history yet.</li>`;
+}
+loadFindings();
 async function load() {
   const s = await (await fetch("/api/stats")).json();
   document.getElementById("charts").innerHTML = CHARTS.map(([key, title, note, kind, unit]) =>

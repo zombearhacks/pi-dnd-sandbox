@@ -1,7 +1,7 @@
 import queue
 
 KINDS = ("encounter", "loot", "bless", "recruit", "smite", "twist", "difficulty_up", "difficulty_down",
-         "night", "day", "motion")
+         "night", "day", "motion", "speed")
 
 FLASH = {
     "encounter": "⚡ The gods send MONSTERS",
@@ -15,6 +15,7 @@ FLASH = {
     "night": "⚡ Darkness falls",
     "day": "⚡ The sun returns",
     "motion": "⚡ The party feels watched...",
+    "speed": "⏩ Time shifts",
 }
 
 
@@ -94,6 +95,7 @@ class GodsMixin:
                 q["gold"] //= 2
                 q["steps"].insert(q["idx"], "combat")
                 self.log(f"⚡ TWIST! {q['giver']} betrayed the party. Half the reward, and thugs on the way.", "god", 3)
+                self.beat(f"Learned that {q['giver']} betrayed them.")
                 return self.done(req, "betrayal")
             self.trigger_world_event(days=2)
             return self.done(req, "world event")
@@ -106,6 +108,11 @@ class GodsMixin:
             self.night_override = k == "night"
             self.log("⚡ " + ("Night falls. Monsters grow bolder." if k == "night" else "Dawn breaks."), "god", 1)
             return self.done(req, k)
+        if k == "speed":
+            names = self.cfg["sim"]["speed_names"]
+            self.speed = (self.speed + 1) % len(self.cfg["sim"]["speeds"])
+            self.last_input["text"] = f"⏩ Speed: {names[self.speed]}"
+            return self.done(req, names[self.speed])
         if k == "motion":
             up = self.heroes_up()
             if not up:
