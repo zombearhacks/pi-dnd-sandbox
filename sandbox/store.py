@@ -42,6 +42,12 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)
+        from .retention import ensure
+        ensure(self.db)
+        self.db.execute("""CREATE VIEW IF NOT EXISTS roll_counts AS
+            SELECT actor_kind, actor_id, actor_name, purpose, natural, band, COUNT(*) AS n FROM rolls
+            GROUP BY actor_kind, actor_id, actor_name, purpose, natural, band
+            UNION ALL SELECT actor_kind, actor_id, actor_name, purpose, natural, band, n FROM rolls_rollup""")
         self.db.commit()
 
     def insert(self, table, **row):

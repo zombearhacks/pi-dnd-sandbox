@@ -2,6 +2,8 @@ import json
 
 from .world import STEP_COST
 
+REASONS = {"bold": "for the glory", "reckless": "for the thrill of it", "cautious": "because it looked survivable",
+           "greedy": "for the gold", "pious": "because it was the right thing to do", "steady": "because it was the sensible job"}
 TRAIT_RISK = {"bold": 0.6, "reckless": 0.2, "cautious": 1.6, "greedy": 0.9, "pious": 1.0, "steady": 1.0}
 
 
@@ -44,6 +46,8 @@ class AdventureMixin:
         self.totals["quests_done"] += 1
         self.store.update("quests", q["id"], status="done", ended_tick=self.tick, ended_day=self.day)
         self.log(f"✔ Quest complete: {q['title']}. {q['giver']} pays {q['gold']} gold.", "quest", 2)
+        self.beat(f"{q['giver']} paid {q['gold']} gold. Done.")
+        self.chapter("triumph")
         self.world.remember(town["id"], self.day, f"Party #{self.party_no} finished '{q['title']}'.")
         self.quest = None
 
@@ -128,6 +132,11 @@ class AdventureMixin:
             self.set_course(pick["site_id"])
             return
         pick["votes"] = {name: options[i]["title"] for name, i in votes.items()}
+        by_name = {h.name: h for h in self.party}
+        pick["story"]["why"] = [
+            f"{name} voted for it {REASONS.get(by_name[name].trait, '')}." if i == choice else
+            f"{name} wanted \"{options[i]['title']}\" but was outvoted."
+            for name, i in votes.items()]
         self.accept_quest(pick, town, split)
 
     def make_quest(self, town):
@@ -138,15 +147,18 @@ class AdventureMixin:
         kind = self.pick_kind(level + diff - 2, site["kind"])
         giver = self.pick_giver(town)
         npc = self.namer.person()
-        title = tpl["title"].format(monster=kind, site=site["name"], npc=npc, town=town["name"],
-                                    item=self.rng.choice(self.c.quests["artifacts"]))
+        fill = dict(monster=kind, site=site["name"], npc=npc, town=town["name"], giver=giver.split(" the ")[0],
+                    item=self.rng.choice(self.c.quests["artifacts"]), relation=self.rng.choice(self.c.quests["relations"]))
+        title = tpl["title"].format(**fill)
+        hook = self.rng.choice(tpl["hooks"]).format(**fill)
         steps = 2 + diff // 2 + self.rng.randint(0, 1)
         eco = self.cfg["economy"]
         gold = int((15 + 12 * level) * diff * self.rng.uniform(0.8, 1.2) * eco["loot_mult"])
         xp = int((30 + 25 * level) * diff * eco["xp_mult"])
         return {"kind": tpl["kind"], "title": title, "difficulty": diff, "site_id": site["id"],
                 "town_id": town["id"], "giver": giver, "steps": self.plan_steps(tpl, steps), "gold": gold,
-                "xp": xp, "idx": 0, "fails": 0, "status": "active", "nemesis": None}
+                "xp": xp, "idx": 0, "fails": 0, "status": "active", "nemesis": None,
+                "story": {"hook": hook, "why": [], "beats": []}}
 
     def nemesis_quest(self, town):
         if not self.world.nemeses or self.rng.random() > 0.3:
@@ -157,8 +169,11 @@ class AdventureMixin:
             site = self.pick_site(town)
         tpl = {"mix": {"combat": 2, "obstacle": 1}, "final": "boss"}
         level = self.party_level()
-        return {"kind": "avenge", "title": f"Avenge {nem['victims'][-1]}: hunt {nem['name']}", "difficulty": 3,
-                "site_id": site["id"], "town_id": town["id"], "giver": self.pick_giver(town),
+        giver = self.pick_giver(town)
+        hook = (f"{nem['name']} slew {', '.join(nem['victims'][-3:])}. {giver.split(' the ')[0]} is offering coin "
+                f"to whoever finally ends it, and the dead deserve better.")
+        return {"story": {"hook": hook, "why": [], "beats": []}, "kind": "avenge", "title": f"Avenge {nem['victims'][-1]}: hunt {nem['name']}", "difficulty": 3,
+                "site_id": site["id"], "town_id": town["id"], "giver": giver,
                 "steps": self.plan_steps(tpl, 3), "gold": int((40 + 20 * level) * 4), "xp": int((50 + 35 * level) * 4),
                 "idx": 0, "fails": 0, "status": "active", "nemesis": nem["id"]}
 
@@ -212,7 +227,20 @@ class AdventureMixin:
         self.quest = q
         self.log(f"The party votes {split}: \"{q['title']}\" (difficulty {q['difficulty']}, "
                  f"{q['gold']}g) from {q['giver']}.", "quest", 2)
+        self.beat(f"Set out from {town['name']} for {self.world.locations[q['site_id']]['name']}.")
         self.set_course(q["site_id"])
+
+    def beat(self, text):
+        if self.quest and "story" in self.quest:
+            self.quest["story"]["beats"] = (self.quest["story"]["beats"] + [f"D{self.day}: {text}"])[-14:]
+
+    def chapter(self, outcome):
+        q = self.quest
+        if not q or "story" not in q:
+            return
+        names = ", ".join(h.name.split()[0] for h in self.party if h.alive) or "no one"
+        self.saga = (self.saga + [{"day": self.day, "party_no": self.party_no, "title": q["title"], "outcome": outcome,
+                                   "hook": q["story"]["hook"], "survivors": names}])[-30:]
 
     def set_course(self, loc_id):
         dest = self.world.locations[loc_id]
@@ -250,6 +278,7 @@ class AdventureMixin:
             dest["visits"] += 1
             self.phase = "quest"
             self.log(f"The party reaches {dest['name']}.", "quest", 1)
+            self.beat(f"Reached {dest['name']}.")
         else:
             self.head_to_town()
 
@@ -311,6 +340,11 @@ class AdventureMixin:
         self.store.update("encounters", enc_id, name=tpl["text"], dc=dc, outcome=band)
         self.totals["encounters"] += 1
         what = f"{roller.name} faces {tpl['text']} ({tpl['stat'].upper()} {total} vs DC {dc})"
+        self.beat({"crit": f"{roller.name} made short work of {tpl['text']}.",
+                   "success": f"{roller.name} got the party past {tpl['text']}.",
+                   "close": f"{roller.name} barely got past {tpl['text']}, at a cost.",
+                   "fail": f"{tpl['text'].capitalize()} got the better of {roller.name}.",
+                   "fumble": f"{roller.name} made a disaster of {tpl['text']}."}[band])
         if band == "crit":
             bonus = 10 * q["difficulty"] * self.party_level()
             for h in up:
@@ -333,7 +367,7 @@ class AdventureMixin:
     def skill_fail(self, tpl, roller, half=False):
         if tpl["fail"] == "gold":
             for h in self.party:
-                loss = int(h.gold * (0.05 if half else 0.15))
+                loss = min(int(h.gold * (0.05 if half else 0.15)), (5 if half else 15) * h.level)
                 self.give_gold(h, -loss, "skill fail")
             return
         victims = [h for h in self.party if h.standing] if tpl["target"] == "party" else [roller]
@@ -370,6 +404,8 @@ class AdventureMixin:
         self.totals["quests_abandoned"] += 1
         self.store.update("quests", q["id"], status="abandoned", ended_tick=self.tick, ended_day=self.day)
         self.log(f"⚑ The party abandons \"{q['title']}\" and limps away with their loot.", "quest", 2)
+        self.beat("Abandoned the quest and limped away.")
+        self.chapter("fled")
         self.world.remember(q["site_id"], self.day, f"Party #{self.party_no} fled from here.")
         self.quest = None
         self.head_to_town()
@@ -380,6 +416,7 @@ class AdventureMixin:
             self.totals["quests_failed"] += 1
             self.store.update("quests", q["id"], status="failed", ended_tick=self.tick, ended_day=self.day)
             self.log(f"✘ Quest failed: {q['title']}.", "quest", 2)
+            self.chapter("failed")
             self.world.remember(q["site_id"], self.day, f"Party #{self.party_no} failed '{q['title']}'.")
             self.quest = None
         else:
@@ -396,6 +433,9 @@ class AdventureMixin:
             self.totals["quests_failed"] += 1
             self.store.update("quests", self.quest["id"], status="wiped", ended_tick=self.tick, ended_day=self.day)
         self.log(f"☠☠ Party #{self.party_no} has fallen ({where}). The world forgets nothing.", "wipe", 3)
+        if self.quest:
+            self.beat("The whole party fell.")
+            self.chapter("wiped out")
         self.quest = None
         self.combat = None
         self.party = []

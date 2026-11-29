@@ -70,6 +70,8 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.next_mid = 1
         self.party_no = 0
         self.night_override = None
+        self.speed = self.cfg["sim"]["default_speed"]
+        self.saga = []
         self.store.meta("seed", seed)
         self.store.meta("created", time.strftime("%Y-%m-%d %H:%M:%S"))
         self.log(f"A new world is born. Seed {seed}.", "system", 3)
@@ -88,6 +90,7 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
             "highlights": self.highlights, "pending": self.pending, "last_input": self.last_input,
             "difficulty": self.difficulty, "next_id": self.next_id, "next_mid": self.next_mid,
             "party_no": self.party_no, "night_override": self.night_override,
+            "speed": self.speed, "saga": self.saga,
             "names_used": sorted(self.namer.used), "world": self.world.to_dict(),
         }
 
@@ -102,6 +105,8 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
                   "records", "killers", "memorial", "ticker", "highlights", "pending", "last_input",
                   "difficulty", "next_id", "next_mid", "party_no", "night_override"):
             setattr(self, k, s[k])
+        self.speed = s.get("speed", self.cfg["sim"]["default_speed"])
+        self.saga = s.get("saga", [])
         self.path = [tuple(p) for p in s["path"]]
         self.totals = {k: 0 for k in TOTAL_KEYS} | s["totals"]
         self.party = [Hero(**h) for h in s["party"]]
@@ -128,14 +133,14 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.publish()
 
     def run(self, stop=None):
-        tick_s = self.cfg["sim"]["tick_seconds"]
         save_s = self.cfg["sim"]["save_every_seconds"]
         nxt = time.monotonic()
         while not (stop and stop.is_set()):
             self.step()
             if time.monotonic() - self.last_save >= save_s:
                 self.save()
-            nxt += tick_s
+                self.maintain()
+            nxt += self.tick_seconds()
             delay = nxt - time.monotonic()
             if delay > 0:
                 if stop:
@@ -145,6 +150,14 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
             else:
                 nxt = time.monotonic()
         self.save()
+
+    def tick_seconds(self):
+        speeds = self.cfg["sim"]["speeds"]
+        return speeds[min(self.speed, len(speeds) - 1)]
+
+    def maintain(self):
+        from .retention import maintain
+        maintain(self.store, self.cfg["retention"], self.tick, self.log)
 
     def simulate(self, ticks, save_every=500):
         for i in range(ticks):
@@ -350,6 +363,7 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
             self.world.remember(self.loc_id, self.day, f"{h.name} fell to {cause}.")
         if fate != "legend":
             self.log(f"☠ {self.describe(h)} (lvl {h.level}) has died: {cause}.", "death", 3, hero=h)
+        self.beat(f"{h.name} died ({cause}).")
 
     # ---------- records & log ----------
 
@@ -401,16 +415,28 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
                 "kills": h.tally.get("kills", 0), "days": self.day - h.joined_day,
                 "nat20": h.tally.get("nat20", 0), "nat1": h.tally.get("nat1", 0),
             })
-        seen_locs = [{"name": l["name"], "kind": l["kind"], "x": l["x"], "y": l["y"], "deaths": l["deaths"]}
-                     for l in self.world.locations.values() if self.world.seen[l["y"]][l["x"]]]
+        w = self.world
+        seen_locs = [{"id": l["id"], "name": l["name"], "kind": l["kind"], "x": l["x"], "y": l["y"],
+                      "deaths": l["deaths"], "visits": l["visits"], "history": l["history"][-3:]}
+                     for l in w.locations.values() if w.seen[l["y"]][l["x"]]]
+        letter = {"water": "w", "plains": "p", "forest": "f", "hills": "h", "mountain": "m"}
+        tiles = ["".join(letter[t] if w.seen[y][x] else " " for x, t in enumerate(row)) for y, row in enumerate(w.terrain)]
+        site = w.locations.get(self.loc_id)
+        scene = site["kind"] if site else w.terrain_at(*self.pos)
+        names = self.cfg["sim"]["speed_names"]
         self.public = {
             "tick": self.tick, "day": self.day, "time": self.clock(), "night": self.is_night(),
             "phase": self.phase, "phase_text": self.phase_text(), "location": loc and loc["name"],
             "pos": self.pos, "party": party, "party_no": self.party_no, "recruits": len(self.recruits),
-            "quest": self.quest and {k: self.quest[k] for k in ("title", "difficulty", "idx", "giver", "status")}
-                     | {"steps": len(self.quest["steps"])},
+            "quest": self.quest and {k: self.quest.get(k) for k in ("title", "difficulty", "idx", "giver", "status",
+                                                                    "kind", "gold", "story")}
+                     | {"steps": len(self.quest["steps"]), "plan": self.quest["steps"],
+                        "site": w.locations[self.quest["site_id"]]["name"],
+                        "town": w.locations.get(self.quest.get("town_id"), {}).get("name")},
+            "tiles": tiles, "path": self.path[:80], "dest_id": self.dest_id, "loc_id": self.loc_id,
+            "scene": scene, "speed": names[min(self.speed, len(names) - 1)], "saga": self.saga[-8:][::-1],
             "combat": self.combat and {"round": self.combat["round"], "label": self.combat["label"],
-                                       "monsters": [{k: m[k] for k in ("name", "glyph", "hp", "max_hp", "level", "boss")}
+                                       "monsters": [{k: m[k] for k in ("name", "kind", "glyph", "hp", "max_hp", "level", "boss")}
                                                     for m in self.combat["monsters"]]},
             "map": self.world.ascii(self.pos), "locations": seen_locs,
             "ticker": self.ticker[-14:], "highlights": self.highlights[-6:], "totals": self.totals,

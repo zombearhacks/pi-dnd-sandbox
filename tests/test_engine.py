@@ -1,12 +1,14 @@
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
-from sandbox import config
+from sandbox import config, insights
 from sandbox.engine import Engine
 from sandbox.gods import KINDS
-from sandbox.store import Store
+from sandbox.retention import maintain
+from sandbox.store import Store, reader
 
 CONTENT = config.load()
 
@@ -70,6 +72,39 @@ class EngineTests(unittest.TestCase):
         total = sum(counts.values())
         for face in range(1, 21):
             self.assertAlmostEqual(counts.get(face, 0) / total, 0.05, delta=0.015)
+
+    def test_quests_carry_a_story(self):
+        e, _ = engine(4)
+        for _ in range(3000):
+            e.step()
+            if e.quest and e.quest.get("story") and e.quest["story"]["beats"]:
+                break
+        story = e.quest["story"]
+        self.assertTrue(story["hook"])
+        self.assertTrue(story["why"])
+        self.assertTrue(story["beats"])
+
+    def test_nightly_purge_keeps_stats(self):
+        e, path = engine(6)
+        cfg = {"keep_days": 1, "archive": True, "maintenance_hour": 4}
+        e.simulate(2000)
+        maintain(e.store, cfg, 0, e.log, now=datetime(2026, 1, 1, 3))
+        before = e.store.db.execute("SELECT SUM(n) FROM roll_counts").fetchone()[0]
+        e.simulate(500)
+        e.store.db.execute("UPDATE tick_marks SET first_tick=? WHERE date='2026-01-01'", (e.tick,))
+        self.assertTrue(maintain(e.store, cfg, e.tick, e.log, now=datetime(2026, 1, 3, 5)))
+        self.assertEqual(e.store.db.execute("SELECT COUNT(*) FROM rolls WHERE tick < ?", (e.tick,)).fetchone()[0], 0)
+        after = e.store.db.execute("SELECT SUM(n) FROM roll_counts").fetchone()[0]
+        self.assertGreater(after, before)
+        self.assertTrue(list((path.parent / "archive" / path.stem).glob("*.jsonl.gz")))
+        self.assertFalse(maintain(e.store, cfg, e.tick, e.log, now=datetime(2026, 1, 3, 6)))
+
+    def test_insights_render(self):
+        e, path = engine(8)
+        e.simulate(12000)
+        e.save()
+        found = insights.compute(reader(path), e.public)
+        self.assertGreaterEqual(len(found), 5)
 
 
 if __name__ == "__main__":

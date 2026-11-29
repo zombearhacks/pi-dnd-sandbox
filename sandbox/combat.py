@@ -141,6 +141,9 @@ class CombatMixin:
                 self.give_gold(h, gold // max(1, len(alive)), "combat loot")
             if dead_monsters and not stalemate:
                 self.log(f"Victory! +{int(xp)} XP, +{gold} gold.", "combat", 1)
+                boss = next((m for m in dead_monsters if m["boss"]), None)
+                kinds = sorted({m["kind"] for m in dead_monsters})
+                self.beat(f"Slew {boss['name']}." if boss else f"Cut down {len(dead_monsters)} foes ({', '.join(kinds)}).")
             for h in alive:
                 self.gain_xp(h, xp / max(1, len(alive)))
             for m in dead_monsters:
@@ -202,6 +205,7 @@ class CombatMixin:
         if c["encounter_id"]:
             self.store.update("encounters", c["encounter_id"], outcome="fled", tick=self.tick)
         self.log(f"⚑ {runner.name} leads a desperate retreat, dragging the fallen to safety!", "combat", 2, hero=runner)
+        self.beat(f"{runner.name} led a desperate retreat.")
         self.combat = None
         self.party = [h for h in self.party if h.alive]
         if c["return_phase"] == "quest" and self.quest:
