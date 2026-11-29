@@ -1,0 +1,60 @@
+# Pi DnD Sandbox: main settings. Edit, then restart the engine.
+# Game content (classes, monsters, items...) lives in data/*.toml.
+
+[sim]
+tick_seconds = 2.0          # real seconds per engine step
+save_every_seconds = 30     # how often state + logs are flushed to SQLite (SD card wear)
+seed = 0                    # 0 = random seed for a new save
+map_width = 64
+map_height = 24
+towns = 6
+sites = 10
+reveal_radius = 4
+
+[party]
+start_size = 4
+min_size = 3
+max_size = 6
+start_level_min = 1
+start_level_max = 3
+recruit_level_offset = -1   # recruits join this many levels below the party average
+
+[difficulty]
+level = 1.0                 # god-panel knob; 0.5 (cozy) .. 3.0 (brutal)
+doom_start = 8              # from this party level, monsters get bonus power...
+doom_per_level = 0.12       # ...this much extra per level beyond doom_start
+level_cap = 20              # a hero who reaches this makes a fated last stand
+
+[pacing]
+travel_encounter_chance = 0.10
+abandon_hp_ratio = 0.35     # party considers abandoning a quest below this HP ratio
+minutes_per_travel_step = 60
+minutes_per_round = 1
+minutes_per_town_step = 60
+
+[economy]
+rest_cost = 4               # gold per hero for an inn night
+potion_cost = 30
+max_potions = 3
+loot_mult = 1.0
+xp_mult = 1.0
+
+[random_events]
+chance_per_tick = 0.0004    # super rare world-changing events
+
+[night]
+source = "clock"            # "clock" (in-game hours) or "sensor" (light sensor / god panel)
+monster_level_bonus = 1
+
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[gpio]
+enabled = false
+# BCM pin -> input kind. Kinds: encounter loot bless recruit smite twist difficulty_up difficulty_down night day
+buttons = { 17 = "encounter", 27 = "loot", 22 = "bless" }
+led_ok = 5
+led_down = 6
+light_sensor = 0            # BCM pin of a digital light sensor module, 0 = none
+motion_sensor = 0           # BCM pin of a PIR sensor, 0 = none

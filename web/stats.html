@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox Stats</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: auto; font-size: 20px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; padding: 12px; }
+  .chart h2 { font-size: 11px; }
+  .chart p { margin: 0 0 8px; color: var(--dim); }
+  .row { display: grid; grid-template-columns: 9em 1fr 4.5em; gap: 8px; align-items: center; padding: 2px 0; }
+  .row:hover { background: #1a1f3d; }
+  .row .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+  .row .v { text-align: right; }
+  .track { height: 12px; }
+  .track i { display: block; height: 100%; background: var(--blue); border-radius: 0 4px 4px 0; }
+  .track i.neg { background: var(--red); }
+  .d20 { display: flex; align-items: flex-end; gap: 2px; height: 140px; }
+  .d20 div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .d20 i { display: block; background: var(--blue); border-radius: 4px 4px 0 0; }
+  .d20 i.edge { background: var(--gold); }
+  .d20 span { text-align: center; font-size: 14px; color: var(--dim); }
+  .d20 div:hover i { outline: 2px solid var(--text); }
+  .back { margin-left: auto; }
+</style>
+</head>
+<body>
+<header class="bar"><h1>📊 SANDBOX STATS</h1><span class="dim">Every roll, kill and coin since day 1. Refreshes every 30s.</span><a class="navlink back" href="/">‹ TRACKER</a></header>
+<main class="charts" id="charts"></main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const CHARTS = [
+  ["d20", "Natural d20 rolls", "Hero rolls only. A fair die is flat. Gold = nat 1 and nat 20.", "d20"],
+  ["bands", "Roll outcomes", "crit · success · close (graze / barely) · fail · fumble"],
+  ["quests_by_difficulty", "Quest success % by difficulty", "Finished quests only.", null, "%"],
+  ["quest_outcomes", "Quest outcomes", "done · abandoned · failed · wiped · active"],
+  ["kills_by_monster", "Kills by monster type", "What the heroes cut down most."],
+  ["top_killers", "Deadliest heroes", "Kills per hero, all parties."],
+  ["deaths_by_class", "Deaths by class", ""],
+  ["deaths_by_level", "Deaths by level", "Where careers end. Danger climbs after level 8."],
+  ["class_survival", "Avg days survived by class", "Includes the living.", null, "d"],
+  ["luckiest", "Luckiest heroes", "Average natural d20, min. 50 rolls. 10.5 is fair."],
+  ["gold_by_reason", "Where the gold goes", "Earned (blue) and spent (red), excluding quest rewards."],
+];
+function bars(rows, unit = "") {
+  const max = Math.max(...rows.map((r) => Math.abs(r.n)), 1);
+  return rows.map((r) => `<div class="row" title="${esc(r.k)}: ${esc(r.n)}${unit}"><span class="k">${esc(r.k)}</span>
+    <span class="track"><i class="${r.n < 0 ? "neg" : ""}" style="width:${(100 * Math.abs(r.n)) / max}%"></i></span>
+    <span class="v">${Number(r.n).toLocaleString()}${unit}</span></div>`).join("") || `<p>No data yet.</p>`;
+}
+function d20(rows) {
+  const by = Object.fromEntries(rows.map((r) => [r.k, r.n]));
+  const max = Math.max(...rows.map((r) => r.n), 1);
+  return `<div class="d20">${Array.from({ length: 20 }, (_, i) => i + 1).map((k) =>
+    `<div title="nat ${k}: ${by[k] || 0} rolls"><i class="${k === 1 || k === 20 ? "edge" : ""}" style="height:${(100 * (by[k] || 0)) / max}%"></i><span>${k}</span></div>`).join("")}</div>`;
+}
+async function load() {
+  const s = await (await fetch("/api/stats")).json();
+  document.getElementById("charts").innerHTML = CHARTS.map(([key, title, note, kind, unit]) =>
+    `<section class="panel chart"><h2>${title}</h2><p>${note}</p>${kind === "d20" ? d20(s[key]) : bars(s[key], unit)}</section>`).join("");
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+first_a = ["Bra", "Ka", "Ty", "Mo", "Ser", "El", "Gor", "Vi", "Ash", "Ro", "Fen", "Ul", "Da", "Ny", "Qui", "Ha", "Ze", "Lo", "Thri", "Wy", "Os", "Ma", "Ir", "Je", "Pa", "Cor", "Sa", "Bel", "Fa", "Ki"]
+first_b = ["nn", "ra", "lin", "dra", "ric", "wyn", "tha", "mir", "vos", "dek", "ssa", "lan", "bur", "na", "rith", "gan", "lia", "tor", "vel", "ka", "dun", "ris", "mae", "rek", "zel", "dor", "via", "bek", "lo", "th"]
+surname_a = ["Iron", "Ash", "Thorn", "Stone", "Grey", "Black", "Oak", "Frost", "Red", "Wolf", "Storm", "Bright", "Hollow", "Under", "Gold", "Raven", "Moss", "Dusk", "Salt", "Hart"]
+surname_b = ["hand", "brook", "wood", "mantle", "fell", "shield", "song", "whistle", "bane", "ridge", "barrow", "field", "kettle", "hammer", "wick", "veil", "more", "stride", "crest", "root"]
+town_a = ["Bram", "Oster", "Wil", "Ked", "Thorn", "Mar", "Fal", "Cold", "Haver", "Glen", "Rook", "Dun", "Ember", "Sil", "Tarn", "Lark"]
+town_b = ["ford", "wick", "holm", "stead", "haven", "mere", "bury", "gate", "moor", "dale", "watch", "cross", "fall", "reach"]
+site_adj = ["Weeping", "Ashen", "Sunken", "Howling", "Black", "Forgotten", "Rotting", "Crimson", "Silent", "Shattered", "Hollow", "Drowned", "Gilded", "Broken", "Thorned", "Pale"]
+site_noun = { dungeon = ["Halls", "Depths", "Vaults", "Warrens"], cave = ["Hollow", "Grotto", "Caves", "Maw"], ruin = ["Keep", "Abbey", "Ruins", "Bastion"], tower = ["Spire", "Tower", "Needle", "Observatory"], crypt = ["Crypt", "Barrow", "Tomb", "Ossuary"], lair = ["Lair", "Roost", "Nest", "Den"] }
+npc_roles = ["innkeeper", "priest", "smith", "reeve", "merchant", "hedge-witch", "captain", "scholar", "fence", "farmer"]
+traits = ["bold", "cautious", "greedy", "pious", "reckless", "steady"]

@@ -1,0 +1,187 @@
+# Monsters scale to the encounter level. hp/atk/ac are multipliers/modifiers on the base formula:
+#   hp = (6 + 5*level) * hp      ac = 10 + level/2 + ac      atk = 2 + level/2 + atk
+# min/max = level range where this monster shows up. group = how many appear (min, max).
+# terrain = where it lives ("any" = everywhere).
+
+[goblin]
+glyph = "g"
+hp = 0.5
+ac = 1
+atk = 0
+dice = "1d6"
+min = 1
+max = 6
+group = [2, 4]
+terrain = ["any"]
+
+[wolf]
+glyph = "d"
+hp = 0.6
+ac = 0
+atk = 1
+dice = "1d6"
+min = 1
+max = 7
+group = [2, 3]
+terrain = ["forest", "plains", "hills"]
+
+[bandit]
+glyph = "@"
+hp = 0.7
+ac = 1
+atk = 1
+dice = "1d8"
+min = 1
+max = 9
+group = [2, 4]
+terrain = ["plains", "forest", "hills"]
+
+[skeleton]
+glyph = "Z"
+hp = 0.7
+ac = 1
+atk = 0
+dice = "1d6"
+min = 1
+max = 8
+group = [2, 4]
+terrain = ["crypt", "ruin", "dungeon"]
+
+["giant spider"]
+glyph = "s"
+hp = 0.8
+ac = 1
+atk = 2
+dice = "1d8"
+min = 2
+max = 10
+group = [1, 3]
+terrain = ["forest", "cave"]
+
+[orc]
+glyph = "o"
+hp = 0.9
+ac = 1
+atk = 1
+dice = "1d10"
+min = 2
+max = 10
+group = [2, 3]
+terrain = ["hills", "mountain", "cave", "dungeon"]
+
+[ghoul]
+glyph = "Z"
+hp = 0.9
+ac = 0
+atk = 2
+dice = "2d6"
+min = 3
+max = 11
+group = [1, 3]
+terrain = ["crypt", "ruin"]
+
+[ogre]
+glyph = "O"
+hp = 1.6
+ac = 0
+atk = 1
+dice = "2d8"
+min = 4
+max = 13
+group = [1, 1]
+terrain = ["hills", "cave", "plains"]
+
+[harpy]
+glyph = "B"
+hp = 0.8
+ac = 2
+atk = 2
+dice = "2d4"
+min = 4
+max = 12
+group = [2, 3]
+terrain = ["mountain", "hills", "tower"]
+
+[troll]
+glyph = "T"
+hp = 1.8
+ac = 1
+atk = 2
+dice = "2d10"
+min = 7
+max = 16
+group = [1, 2]
+terrain = ["forest", "cave", "hills"]
+
+[wraith]
+glyph = "W"
+hp = 1.2
+ac = 3
+atk = 3
+dice = "3d8"
+min = 8
+max = 18
+group = [1, 2]
+terrain = ["crypt", "ruin", "tower"]
+
+[basilisk]
+glyph = "c"
+hp = 1.5
+ac = 3
+atk = 3
+dice = "3d6"
+min = 8
+max = 17
+group = [1, 1]
+terrain = ["cave", "dungeon", "mountain"]
+
+[giant]
+glyph = "H"
+hp = 2.2
+ac = 2
+atk = 4
+dice = "3d10"
+min = 11
+max = 20
+group = [1, 2]
+terrain = ["mountain", "hills"]
+
+[lich]
+glyph = "L"
+hp = 1.8
+ac = 5
+atk = 5
+dice = "4d10"
+min = 13
+max = 30
+group = [1, 1]
+terrain = ["crypt", "tower", "dungeon"]
+
+[dragon]
+glyph = "D"
+hp = 3.0
+ac = 5
+atk = 6
+dice = "4d12"
+min = 12
+max = 30
+group = [1, 1]
+terrain = ["lair", "mountain", "cave"]
+
+[demon]
+glyph = "&"
+hp = 2.4
+ac = 4
+atk = 5
+dice = "4d10"
+min = 14
+max = 30
+group = [1, 2]
+terrain = ["any"]
+
+# Boss titles get attached to the final foe of a quest.
+[boss]
+titles = ["the Cruel", "Bonegnasher", "the Pale", "Hollow-Eyes", "the Unbroken", "Bloodmaw", "the Patient", "Ashcrown", "Gravewhistle", "the Hungry"]
+hp = 1.5
+atk = 1
+ac = 1

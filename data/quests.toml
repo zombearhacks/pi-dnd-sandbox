@@ -1,0 +1,126 @@
+artifacts = ["Sunken Crown", "Ember Chalice", "Saint's Finger", "Map of Teeth", "Glass Heart", "Iron Psalter", "Witchbone Flute", "Starmetal Key", "Drowned Bell", "Tallow Idol"]
+
+# Quest templates. {monster} {site} {npc} {town} {item} get filled in.
+# mix = weights for non-final encounter kinds. The last step is always `final`.
+
+[[quests]]
+kind = "slay"
+title = "Slay the {monster} of {site}"
+mix = { combat = 3, trap = 1, obstacle = 1 }
+final = "boss"
+
+[[quests]]
+kind = "fetch"
+title = "Recover the {item} from {site}"
+mix = { combat = 2, trap = 2, puzzle = 2 }
+final = "boss"
+
+[[quests]]
+kind = "bounty"
+title = "Collect the bounty on {npc}"
+mix = { combat = 2, social = 2, obstacle = 1 }
+final = "boss"
+
+[[quests]]
+kind = "clear"
+title = "Clear out {site}"
+mix = { combat = 4, trap = 1 }
+final = "boss"
+
+[[quests]]
+kind = "investigate"
+title = "Investigate the whispers at {site}"
+mix = { puzzle = 2, social = 1, combat = 2, trap = 1 }
+final = "boss"
+
+[[quests]]
+kind = "shakedown"
+title = "Shake down {npc} for {town}'s debts"
+mix = { social = 3, combat = 1 }
+final = "social"
+
+
+# Skill encounters. stat = what's tested. fail = damage dice to the roller (or "party" to hit everyone).
+[[skills]]
+kind = "trap"
+text = "a pressure-plate corridor"
+stat = "dex"
+fail = "2d6"
+target = "roller"
+
+[[skills]]
+kind = "trap"
+text = "a poison-needle lock"
+stat = "dex"
+fail = "1d10"
+target = "roller"
+
+[[skills]]
+kind = "trap"
+text = "a collapsing ceiling"
+stat = "dex"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "puzzle"
+text = "a riddling stone face"
+stat = "int"
+fail = "1d6"
+target = "party"
+
+[[skills]]
+kind = "puzzle"
+text = "a sigil-locked door"
+stat = "int"
+fail = "2d6"
+target = "roller"
+
+[[skills]]
+kind = "puzzle"
+text = "a shrine that demands an offering"
+stat = "wis"
+fail = "gold"
+target = "party"
+
+[[skills]]
+kind = "obstacle"
+text = "a flooded ravine"
+stat = "str"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "obstacle"
+text = "a sheer cliff"
+stat = "str"
+fail = "2d6"
+target = "roller"
+
+[[skills]]
+kind = "obstacle"
+text = "a maze of brambles"
+stat = "wis"
+fail = "1d6"
+target = "party"
+
+[[skills]]
+kind = "social"
+text = "a suspicious gatekeeper"
+stat = "cha"
+fail = "gold"
+target = "party"
+
+[[skills]]
+kind = "social"
+text = "a frightened witness"
+stat = "cha"
+fail = "1d4"
+target = "party"
+
+[[skills]]
+kind = "social"
+text = "a smug informant"
+stat = "cha"
+fail = "gold"
+target = "party"

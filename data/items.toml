@@ -1,0 +1,80 @@
+# Gear tiers: bonus added to attack+damage (weapons) or AC (armor). cost in gold.
+gear_tiers = [
+  { tier = 1, prefix = "Fine", bonus = 1, cost = 120 },
+  { tier = 2, prefix = "Masterwork", bonus = 2, cost = 450 },
+  { tier = 3, prefix = "Mythril", bonus = 3, cost = 1400 },
+]
+
+# Magic trinkets: one per hero. Effects bend the rules:
+#   crit_range = n       crit on a natural n or higher
+#   reroll_ones = 1      reroll natural 1s once
+#   luck = n             +n to every d20
+#   lifesteal = pct      heal pct% of damage dealt
+#   death_ward = n       n times: drop to 1 HP instead of 0
+#   mana_regen = n       regain n mana each round
+#   thorns = n           attackers take n damage per hit
+#   tough = n            +n max HP per level
+#   keen = n             +n to skill checks
+#   relentless = n       n times per combat: stay up at 1 HP
+#   breath = n           n times per combat: elemental breath (AoE)
+#   regen = n            heal n HP each round
+#   first_strike = n     +n initiative
+[[trinkets]]
+name = "Lucky Copper"
+rarity = 1
+effects = { luck = 1 }
+
+[[trinkets]]
+name = "Ring of Keen Edges"
+rarity = 2
+effects = { crit_range = 19 }
+
+[[trinkets]]
+name = "Halfling's Charm"
+rarity = 1
+effects = { reroll_ones = 1 }
+
+[[trinkets]]
+name = "Vampire Fang"
+rarity = 2
+effects = { lifesteal = 25 }
+
+[[trinkets]]
+name = "Phylactery Shard"
+rarity = 3
+effects = { death_ward = 1 }
+
+[[trinkets]]
+name = "Moonstone Circlet"
+rarity = 2
+effects = { mana_regen = 1 }
+
+[[trinkets]]
+name = "Briar Cloak"
+rarity = 1
+effects = { thorns = 3 }
+
+[[trinkets]]
+name = "Troll-Heart Amulet"
+rarity = 3
+effects = { regen = 3 }
+
+[[trinkets]]
+name = "Feather of the Swift"
+rarity = 1
+effects = { first_strike = 5 }
+
+[[trinkets]]
+name = "Owl-Eye Monocle"
+rarity = 1
+effects = { keen = 3 }
+
+[[trinkets]]
+name = "Blade of the Fallen Star"
+rarity = 4
+effects = { crit_range = 18, luck = 2 }
+
+[[trinkets]]
+name = "Crown of the Undying"
+rarity = 4
+effects = { death_ward = 2, regen = 2 }

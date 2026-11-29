@@ -1,0 +1,43 @@
+# Super-rare world events. Modifiers last `days` in-game days.
+# Modifier keys: monster_level, loot_mult, xp_mult, heal_mult, skill_dc, travel_encounter
+[[events]]
+name = "The Red Comet"
+text = "A red comet splits the sky. Beasts go mad with its light."
+days = 5
+mods = { monster_level = 2, loot_mult = 2.0 }
+
+[[events]]
+name = "The Long Night"
+text = "The sun does not rise. The dead walk the roads."
+days = 3
+mods = { monster_level = 3, travel_encounter = 0.2, xp_mult = 1.5 }
+
+[[events]]
+name = "Golden Harvest"
+text = "A miraculous harvest. Every town feasts, every purse is heavy."
+days = 7
+mods = { loot_mult = 1.5, heal_mult = 1.5 }
+
+[[events]]
+name = "The Plague of Ash"
+text = "Grey ash falls like snow. Wounds fester and will not close."
+days = 4
+mods = { heal_mult = 0.5 }
+
+[[events]]
+name = "Starfall"
+text = "Stars fall and leave strange metal in the hills. Adventurers flock."
+days = 6
+mods = { loot_mult = 3.0, monster_level = 1 }
+
+[[events]]
+name = "The Quiet Gods"
+text = "Every shrine falls silent. Riddles grow harder, prayers go unanswered."
+days = 4
+mods = { skill_dc = 3, heal_mult = 0.75 }
+
+[[events]]
+name = "The Wild Hunt"
+text = "Horns in the night. Something hunts the hunters."
+days = 3
+mods = { travel_encounter = 0.25, monster_level = 2, xp_mult = 2.0 }

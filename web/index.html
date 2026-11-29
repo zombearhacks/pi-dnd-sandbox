@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi DnD Sandbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>⚔ PI DND SANDBOX</h1>
+  <span id="clock"></span>
+  <span id="phase"></span>
+  <span id="meta"></span>
+  <a class="navlink" href="stats.html">STATS ›</a>
+</header>
+
+<main class="grid">
+  <section class="panel map-panel">
+    <h2>WORLD <span id="loc" class="dim"></span></h2>
+    <pre id="map" class="map"></pre>
+    <div id="mods" class="mods"></div>
+  </section>
+
+  <section class="panel party-panel">
+    <h2>PARTY <span id="partyno" class="dim"></span></h2>
+    <div id="party" class="party"></div>
+  </section>
+
+  <section class="panel log-panel">
+    <h2>CHRONICLE</h2>
+    <ol id="ticker" class="ticker"></ol>
+  </section>
+
+  <section class="panel quest-panel">
+    <h2 id="qhead">QUEST</h2>
+    <div id="quest"></div>
+  </section>
+
+  <section class="panel records-panel">
+    <h2>RECORDS</h2>
+    <dl id="records" class="records"></dl>
+  </section>
+
+  <section class="panel memorial-panel">
+    <h2>☠ MEMORIAL</h2>
+    <ol id="memorial" class="memorial"></ol>
+  </section>
+</main>
+
+<footer class="bar totals" id="totals"></footer>
+
+<div id="godpanel" class="godpanel" hidden>
+  <button data-k="encounter">⚔ Monsters</button>
+  <button data-k="loot">✦ Loot</button>
+  <button data-k="bless">✧ Bless</button>
+  <button data-k="recruit">✚ Recruit</button>
+  <button data-k="twist">↯ Twist</button>
+  <button data-k="smite">☠ Smite</button>
+  <button data-k="difficulty_down">− Easier</button>
+  <button data-k="difficulty_up">+ Harder</button>
+  <button data-k="night">☾ Night</button>
+  <button data-k="day">☀ Day</button>
+  <button data-k="motion">👁 Watch</button>
+</div>
+
+<div id="flash" class="flash" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

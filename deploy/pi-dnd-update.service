@@ -1,0 +1,8 @@
+[Unit]
+Description=Pull Pi DnD Sandbox updates from GitHub and restart if changed
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/pi-dnd-sandbox
+ExecStart=/home/pi/pi-dnd-sandbox/deploy/update.sh

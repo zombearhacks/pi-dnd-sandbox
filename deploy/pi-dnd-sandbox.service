@@ -1,0 +1,17 @@
+# P3 draft, untested on the Pi. Install: sudo cp deploy/*.service deploy/*.timer /etc/systemd/system/
+# then: sudo systemctl enable --now pi-dnd-sandbox pi-dnd-update.timer
+[Unit]
+Description=Pi DnD Sandbox engine + web display
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/pi-dnd-sandbox
+ExecStart=/usr/bin/python3 -m sandbox run --quiet
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

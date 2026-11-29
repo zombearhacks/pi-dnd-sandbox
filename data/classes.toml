@@ -1,0 +1,127 @@
+# Ability kinds: attack (weapon hit, extra dice), spell (auto-scaling damage, uses mana),
+# aoe (hits `targets` enemies), heal (lowest ally), heal_self, drain (damage + heal self), bless (ally buff)
+# cost = mana; uses = per combat (0 = unlimited). `stat` is the scaling stat.
+
+[fighter]
+hit_die = 10
+primary = "str"
+secondary = "con"
+threat = 3
+armor = 16
+dex_cap = 1
+weapon = { name = "Longsword", dice = "1d8" }
+mana_per_level = 0
+abilities = [
+  { name = "Second Wind", kind = "heal_self", dice = "1d10", stat = "con", uses = 1, min_level = 1 },
+  { name = "Cleave", kind = "aoe", dice = "1d8", stat = "str", targets = 2, uses = 2, min_level = 5 },
+  { name = "Action Surge", kind = "attack", dice = "2d8", stat = "str", uses = 1, min_level = 9 },
+]
+
+[barbarian]
+hit_die = 12
+primary = "str"
+secondary = "con"
+threat = 3
+armor = 13
+dex_cap = 3
+weapon = { name = "Greataxe", dice = "1d12" }
+mana_per_level = 0
+abilities = [
+  { name = "Reckless Swing", kind = "attack", dice = "1d12", stat = "str", uses = 2, min_level = 1 },
+  { name = "Whirlwind", kind = "aoe", dice = "1d12", stat = "str", targets = 3, uses = 1, min_level = 6 },
+]
+
+[rogue]
+hit_die = 8
+primary = "dex"
+secondary = "int"
+threat = 1
+armor = 12
+dex_cap = 5
+weapon = { name = "Dagger", dice = "1d6" }
+mana_per_level = 0
+abilities = [
+  { name = "Sneak Attack", kind = "attack", dice = "2d6", stat = "dex", uses = 0, min_level = 1 },
+  { name = "Assassinate", kind = "attack", dice = "6d6", stat = "dex", uses = 1, min_level = 9 },
+]
+
+[ranger]
+hit_die = 10
+primary = "dex"
+secondary = "wis"
+threat = 1
+armor = 14
+dex_cap = 2
+weapon = { name = "Longbow", dice = "1d8" }
+mana_per_level = 1
+mana_stat = "wis"
+abilities = [
+  { name = "Hunter's Mark", kind = "attack", dice = "1d6", stat = "dex", cost = 1, min_level = 2 },
+  { name = "Volley", kind = "aoe", dice = "1d8", stat = "dex", targets = 3, cost = 3, min_level = 5 },
+  { name = "Healing Herbs", kind = "heal", dice = "1d8", stat = "wis", cost = 2, min_level = 3 },
+]
+
+[wizard]
+hit_die = 6
+primary = "int"
+secondary = "dex"
+threat = 1
+armor = 11
+dex_cap = 5
+weapon = { name = "Quarterstaff", dice = "1d6" }
+mana_per_level = 3
+mana_stat = "int"
+abilities = [
+  { name = "Magic Missile", kind = "spell", dice = "3d4", stat = "int", cost = 1, min_level = 1 },
+  { name = "Fireball", kind = "aoe", dice = "6d6", stat = "int", targets = 4, cost = 5, min_level = 5 },
+  { name = "Chain Lightning", kind = "aoe", dice = "8d8", stat = "int", targets = 4, cost = 9, min_level = 11 },
+]
+
+[cleric]
+hit_die = 8
+primary = "wis"
+secondary = "con"
+threat = 2
+armor = 16
+dex_cap = 1
+weapon = { name = "Mace", dice = "1d6" }
+mana_per_level = 2
+mana_stat = "wis"
+abilities = [
+  { name = "Cure Wounds", kind = "heal", dice = "2d8", stat = "wis", cost = 2, min_level = 1 },
+  { name = "Sacred Flame", kind = "spell", dice = "1d8", stat = "wis", cost = 0, min_level = 1 },
+  { name = "Bless", kind = "bless", dice = "1d4", stat = "wis", cost = 2, min_level = 2 },
+  { name = "Mass Healing", kind = "heal_all", dice = "3d8", stat = "wis", cost = 7, min_level = 9 },
+]
+
+[necromancer]
+hit_die = 6
+primary = "int"
+secondary = "con"
+threat = 1
+armor = 11
+dex_cap = 5
+weapon = { name = "Bone Wand", dice = "1d4" }
+mana_per_level = 3
+mana_stat = "int"
+abilities = [
+  { name = "Chill Touch", kind = "drain", dice = "1d10", stat = "int", cost = 1, min_level = 1 },
+  { name = "Blight", kind = "spell", dice = "8d8", stat = "int", cost = 5, min_level = 7 },
+  { name = "Circle of Death", kind = "aoe", dice = "8d6", stat = "int", targets = 4, cost = 9, min_level = 11 },
+]
+
+[bard]
+hit_die = 8
+primary = "cha"
+secondary = "dex"
+threat = 1
+armor = 12
+dex_cap = 5
+weapon = { name = "Rapier", dice = "1d8" }
+mana_per_level = 2
+mana_stat = "cha"
+abilities = [
+  { name = "Vicious Mockery", kind = "spell", dice = "1d6", stat = "cha", cost = 0, min_level = 1 },
+  { name = "Inspire", kind = "bless", dice = "1d6", stat = "cha", cost = 1, min_level = 1 },
+  { name = "Healing Word", kind = "heal", dice = "1d8", stat = "cha", cost = 1, min_level = 2 },
+]
