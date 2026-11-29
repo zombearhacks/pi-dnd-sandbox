@@ -1,6 +1,6 @@
 # ADR 0002: SQLite, one file per save, append-only logs + state snapshots
 
-- Status: Accepted (Mike, 2026-11-28)
+- Status: Accepted (Mike, 2026-11-28). **One-way-ish**: the schema is what all future analysis joins against.
 - Date: 2026-11-28
 
 ## Context
