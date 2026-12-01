@@ -7,11 +7,9 @@ speed_names = ["SLOW", "NORMAL", "FAST", "TURBO"]
 default_speed = 1                # index into speeds; the god panel / `s` key cycles it
 save_every_seconds = 30     # how often state + logs are flushed to SQLite (SD card wear)
 seed = 0                    # 0 = random seed for a new save
-map_width = 64
-map_height = 24
-towns = 6
-sites = 10
-reveal_radius = 4
+towns = 6                   # home towns at world creation (two are harbors); more appear as the world is explored
+sites = 10                  # home dungeons/caves/etc. at creation
+reveal_radius = 4           # how far the party sees on land (+2 at sea)
 
 [party]
 start_size = 4

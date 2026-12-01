@@ -16,6 +16,7 @@ class Content:
     quests: dict
     names: dict
     events: list
+    lore: dict
 
 
 def _load(path):
@@ -38,4 +39,5 @@ def load(config_path=None, data_dir=None):
         quests=_load(data / "quests.toml"),
         names=_load(data / "names.toml"),
         events=_load(data / "events.toml")["events"],
+        lore=_load(data / "lore.toml"),
     )

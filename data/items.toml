@@ -3,7 +3,20 @@ gear_tiers = [
   { tier = 1, prefix = "Fine", bonus = 1, cost = 120 },
   { tier = 2, prefix = "Masterwork", bonus = 2, cost = 450 },
   { tier = 3, prefix = "Mythril", bonus = 3, cost = 1400 },
+  { tier = 4, prefix = "Adamantine", bonus = 4, cost = 4000 },
+  { tier = 5, prefix = "Dragonbone", bonus = 5, cost = 9000 },
+  { tier = 6, prefix = "Starforged", bonus = 6, cost = 18000 },
 ]
+
+# Ships: bought with the party's pooled gold at a port town. hull = hit points; cannons fire at the start
+# of every sea battle. Without a ship the party cannot cross water.
+ships = [
+  { tier = 1, kind = "sloop", cost = 1500, hull = 40, cannons = 0 },
+  { tier = 2, kind = "brigantine", cost = 5000, hull = 80, cannons = 1 },
+  { tier = 3, kind = "galleon", cost = 14000, hull = 140, cannons = 2 },
+  { tier = 4, kind = "man-o'-war", cost = 32000, hull = 220, cannons = 3 },
+]
+repair_cost = 4   # gold per hull point at a port
 
 # Magic trinkets: one per hero. Effects bend the rules:
 #   crit_range = n       crit on a natural n or higher
@@ -19,15 +32,16 @@ gear_tiers = [
 #   breath = n           n times per combat: elemental breath (AoE)
 #   regen = n            heal n HP each round
 #   first_strike = n     +n initiative
+#   ac = n               +n armor class
+#   dmg = n              +n weapon damage
+#   spell_power = n      +n spell and AoE damage
+#   ward = n             immune to conditions n times per combat
+#   sea_legs = n         -n*25% storm and shipwreck harm
+#   gold_find = pct      +pct% gold from loot
 [[trinkets]]
 name = "Lucky Copper"
 rarity = 1
 effects = { luck = 1 }
-
-[[trinkets]]
-name = "Ring of Keen Edges"
-rarity = 2
-effects = { crit_range = 19 }
 
 [[trinkets]]
 name = "Halfling's Charm"
@@ -35,29 +49,9 @@ rarity = 1
 effects = { reroll_ones = 1 }
 
 [[trinkets]]
-name = "Vampire Fang"
-rarity = 2
-effects = { lifesteal = 25 }
-
-[[trinkets]]
-name = "Phylactery Shard"
-rarity = 3
-effects = { death_ward = 1 }
-
-[[trinkets]]
-name = "Moonstone Circlet"
-rarity = 2
-effects = { mana_regen = 1 }
-
-[[trinkets]]
 name = "Briar Cloak"
 rarity = 1
 effects = { thorns = 3 }
-
-[[trinkets]]
-name = "Troll-Heart Amulet"
-rarity = 3
-effects = { regen = 3 }
 
 [[trinkets]]
 name = "Feather of the Swift"
@@ -70,6 +64,116 @@ rarity = 1
 effects = { keen = 3 }
 
 [[trinkets]]
+name = "Sailor's Knot"
+rarity = 1
+effects = { sea_legs = 2 }
+
+[[trinkets]]
+name = "Magpie's Eye"
+rarity = 1
+effects = { gold_find = 25 }
+
+[[trinkets]]
+name = "Iron Buckle"
+rarity = 1
+effects = { ac = 1 }
+
+[[trinkets]]
+name = "Garlic Garland"
+rarity = 1
+effects = { ward = 1 }
+
+[[trinkets]]
+name = "Whetstone of Ages"
+rarity = 1
+effects = { dmg = 1 }
+
+[[trinkets]]
+name = "Ring of Keen Edges"
+rarity = 2
+effects = { crit_range = 19 }
+
+[[trinkets]]
+name = "Vampire Fang"
+rarity = 2
+effects = { lifesteal = 25 }
+
+[[trinkets]]
+name = "Moonstone Circlet"
+rarity = 2
+effects = { mana_regen = 1 }
+
+[[trinkets]]
+name = "Ember Brooch"
+rarity = 2
+effects = { spell_power = 3 }
+
+[[trinkets]]
+name = "Kraken-Ink Tattoo"
+rarity = 2
+effects = { sea_legs = 3, thorns = 2 }
+
+[[trinkets]]
+name = "Shield of Sighs"
+rarity = 2
+effects = { ac = 2 }
+
+[[trinkets]]
+name = "Bloodstone Bracer"
+rarity = 2
+effects = { dmg = 2, lifesteal = 10 }
+
+[[trinkets]]
+name = "Saint's Rosary"
+rarity = 2
+effects = { ward = 2, regen = 1 }
+
+[[trinkets]]
+name = "Bear-Tooth Necklace"
+rarity = 2
+effects = { tough = 2 }
+
+[[trinkets]]
+name = "Gambler's Die"
+rarity = 2
+effects = { luck = 2, gold_find = 20 }
+
+[[trinkets]]
+name = "Phylactery Shard"
+rarity = 3
+effects = { death_ward = 1 }
+
+[[trinkets]]
+name = "Troll-Heart Amulet"
+rarity = 3
+effects = { regen = 3 }
+
+[[trinkets]]
+name = "Wyrmscale Pendant"
+rarity = 3
+effects = { breath = 1, ac = 1 }
+
+[[trinkets]]
+name = "Orb of Storms"
+rarity = 3
+effects = { spell_power = 6, mana_regen = 1 }
+
+[[trinkets]]
+name = "Berserker's Torc"
+rarity = 3
+effects = { relentless = 1, dmg = 3 }
+
+[[trinkets]]
+name = "Compass of the Lost"
+rarity = 3
+effects = { sea_legs = 4, keen = 3, luck = 1 }
+
+[[trinkets]]
+name = "Mirror Shield Charm"
+rarity = 3
+effects = { ward = 3, ac = 2 }
+
+[[trinkets]]
 name = "Blade of the Fallen Star"
 rarity = 4
 effects = { crit_range = 18, luck = 2 }
@@ -78,3 +182,100 @@ effects = { crit_range = 18, luck = 2 }
 name = "Crown of the Undying"
 rarity = 4
 effects = { death_ward = 2, regen = 2 }
+
+[[trinkets]]
+name = "Heart of the Mountain"
+rarity = 4
+effects = { tough = 4, ac = 2, thorns = 3 }
+
+[[trinkets]]
+name = "Archmage's Sigil"
+rarity = 4
+effects = { spell_power = 10, mana_regen = 2 }
+
+[[trinkets]]
+name = "Tidecaller's Conch"
+rarity = 4
+effects = { sea_legs = 4, breath = 1, regen = 2 }
+
+# Relics: one of a kind, with a history. When a holder dies, the relic is lost where they fell, and quest
+# boards start offering to recover it.
+[[relics]]
+name = "Duskbringer"
+lore = "A black blade forged during the Long Night. It drinks starlight."
+effects = { crit_range = 18, dmg = 4, lifesteal = 15 }
+
+[[relics]]
+name = "The Saltwhisper Crown"
+lore = "Worn by the last drowned king. The sea still answers it."
+effects = { sea_legs = 4, ward = 3, regen = 3 }
+
+[[relics]]
+name = "Mother Oak's Heartwood"
+lore = "A staff grown, not carved, from the first tree."
+effects = { regen = 4, spell_power = 8, tough = 2 }
+
+[[relics]]
+name = "Gloamreaver"
+lore = "An axe that hums the names of everyone it has killed."
+effects = { dmg = 6, relentless = 2 }
+
+[[relics]]
+name = "The Ninth Bell"
+lore = "A bell with no clapper. When it rings, the dead listen."
+effects = { death_ward = 2, ward = 2, luck = 2 }
+
+[[relics]]
+name = "Emberwake Gauntlets"
+lore = "Smith-gods wore these at the forging of the world."
+effects = { dmg = 3, breath = 2, thorns = 4 }
+
+[[relics]]
+name = "The Cartographer's Eye"
+lore = "A glass eye that shows the shape of lands no one has seen."
+effects = { keen = 6, luck = 3, sea_legs = 3 }
+
+[[relics]]
+name = "Wyrmfang Spear"
+lore = "Carved from the tooth of the first dragon, and it remembers."
+effects = { crit_range = 17, dmg = 3 }
+
+[[relics]]
+name = "Veil of the Pale Lady"
+lore = "Those who wear it are hard to look at, and harder to hit."
+effects = { ac = 4, first_strike = 6, ward = 2 }
+
+[[relics]]
+name = "Stormheart Lute"
+lore = "Every song played on it ends in thunder."
+effects = { spell_power = 12, mana_regen = 2 }
+
+[[relics]]
+name = "The Undertaker's Coin"
+lore = "Pay the ferryman with it and he will row you back."
+effects = { death_ward = 3, gold_find = 50 }
+
+[[relics]]
+name = "Shield of Ten Thousand Vows"
+lore = "Every oath sworn on it adds a layer of light."
+effects = { ac = 5, tough = 3, thorns = 2 }
+
+[[relics]]
+name = "Kraken's Grin"
+lore = "A cutlass with a hilt of black pearl, pried from a dead kraken's beak."
+effects = { dmg = 4, sea_legs = 4, lifesteal = 10 }
+
+[[relics]]
+name = "The Hollow Crown"
+lore = "No one who has worn it has been afraid again, or happy."
+effects = { ward = 5, luck = 3, relentless = 1 }
+
+[[relics]]
+name = "Sunspear of Aldemar"
+lore = "Its tip still burns with a dawn eight centuries old."
+effects = { spell_power = 6, dmg = 4, crit_range = 19 }
+
+[[relics]]
+name = "Gravewalker Boots"
+lore = "They leave no footprints, even in snow, even in blood."
+effects = { first_strike = 8, luck = 2, regen = 2 }

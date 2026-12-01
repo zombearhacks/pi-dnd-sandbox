@@ -41,3 +41,63 @@ name = "The Wild Hunt"
 text = "Horns in the night. Something hunts the hunters."
 days = 3
 mods = { travel_encounter = 0.25, monster_level = 2, xp_mult = 2.0 }
+
+[[events]]
+name = "The Great Storm"
+text = "The sky turns green. No sane captain leaves port."
+days = 4
+mods = { sea_danger = 0.25, travel_encounter = 0.05 }
+
+[[events]]
+name = "Leviathan Wakes"
+text = "Something vast moves beneath the waves. Fish flee to the shallows."
+days = 5
+mods = { sea_danger = 0.15, sea_level = 4, xp_mult = 1.5 }
+
+[[events]]
+name = "The Ghost Fleet"
+text = "Ships of the drowned sail again under tattered green sails."
+days = 3
+mods = { sea_danger = 0.2, monster_level = 1, loot_mult = 1.5 }
+
+[[events]]
+name = "Calm Seas"
+text = "Glassy water, steady winds. A season for explorers."
+days = 7
+mods = { sea_danger = -0.06, xp_mult = 1.25 }
+
+[[events]]
+name = "The Blood Eclipse"
+text = "The moon swallows the sun. Every monster is hungrier."
+days = 2
+mods = { monster_level = 3, xp_mult = 2.0, loot_mult = 2.0 }
+
+[[events]]
+name = "Festival of Lanterns"
+text = "Every town lights a lantern for its dead. Spirits are kind, and so are innkeepers."
+days = 5
+mods = { heal_mult = 1.5, travel_encounter = -0.04 }
+
+[[events]]
+name = "The Dragon Migration"
+text = "Wings blot out the sun. The dragons are moving."
+days = 4
+mods = { monster_level = 2, loot_mult = 2.5, travel_encounter = 0.08 }
+
+[[events]]
+name = "Goblin Uprising"
+text = "A goblin king has united the tribes. The roads are not safe."
+days = 6
+mods = { travel_encounter = 0.12 }
+
+[[events]]
+name = "The Whispering Plague"
+text = "A fever that makes the sick speak in tongues. Wounds heal slowly."
+days = 5
+mods = { heal_mult = 0.6, skill_dc = 2 }
+
+[[events]]
+name = "A Rain of Frogs"
+text = "Frogs fall from a clear sky for a full day. Scholars are baffled; bards are thrilled."
+days = 1
+mods = { loot_mult = 1.2 }
