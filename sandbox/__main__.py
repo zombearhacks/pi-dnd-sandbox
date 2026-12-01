@@ -18,6 +18,30 @@ def save_path(name):
     return SAVES / f"{name}.db"
 
 
+def retire_old_save(path):
+    """Saves from before ADR 0005 can't be migrated: move them aside and start a fresh world."""
+    import sqlite3
+    if not path.exists():
+        return
+    db = sqlite3.connect(path)
+    try:
+        has_meta = db.execute("SELECT name FROM sqlite_master WHERE name='meta'").fetchone()
+        fmt = db.execute("SELECT value FROM meta WHERE key='format'").fetchone() if has_meta else None
+        has_state = db.execute("SELECT name FROM sqlite_master WHERE name='snapshots'").fetchone() and \
+            db.execute("SELECT 1 FROM snapshots LIMIT 1").fetchone()
+    finally:
+        db.close()
+    if fmt and fmt[0] == "2" or not has_state:
+        return
+    dest = SAVES / "archive" / f"{path.stem}-v1-{time.strftime('%Y%m%d-%H%M%S')}.db"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    for suffix in ("", "-wal", "-shm"):
+        src = Path(f"{path}{suffix}")
+        if src.exists():
+            src.rename(Path(f"{dest}{suffix}"))
+    print(f"Old-format save archived to {dest}. Starting a fresh world.", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="sandbox", description="Pi DnD Sandbox")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -47,6 +71,7 @@ def main():
     if a.new:
         for suffix in ("", "-wal", "-shm"):
             Path(f"{path}{suffix}").unlink(missing_ok=True)
+    retire_old_save(path)
     store = Store(path)
 
     if a.cmd == "sim":

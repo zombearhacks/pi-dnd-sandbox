@@ -1,6 +1,8 @@
-artifacts = ["Sunken Crown", "Ember Chalice", "Saint's Finger", "Map of Teeth", "Glass Heart", "Iron Psalter", "Witchbone Flute", "Starmetal Key", "Drowned Bell", "Tallow Idol"]
+artifacts = ["Sunken Crown", "Ember Chalice", "Saint's Finger", "Map of Teeth", "Glass Heart", "Iron Psalter", "Witchbone Flute", "Starmetal Key", "Drowned Bell", "Tallow Idol",
+  "Pearl of Sighs", "Clockwork Heart", "Eye of the Storm", "Widow's Locket", "Kingsblood Ring", "Book of Ash", "Jade Monkey", "Moonsilver Chalice", "Coral Scepter", "Bone Compass",
+  "Hourglass of Sand-That-Falls-Up", "Lantern of the Lost", "Verdigris Mask", "Song-Stone", "First Map"]
 
-relations = ["brother", "daughter", "oldest friend", "husband", "apprentice", "prize ox", "mother", "twin"]
+relations = ["brother", "daughter", "oldest friend", "husband", "apprentice", "prize ox", "mother", "twin", "wife", "son", "sister", "father", "grandmother", "best hound", "betrothed", "mentor"]
 
 # Quest templates. {monster} {site} {npc} {town} {item} get filled in.
 # mix = weights for non-final encounter kinds. The last step is always `final`.
@@ -14,6 +16,9 @@ hooks = [
   "{giver} lost {relation} to the {monster} that prowls {site}.",
   "The {monster} of {site} has been carrying off livestock from {town}. {giver} wants it ended for good.",
   "Every night the {monster} of {site} comes a little closer to {town}. {giver} can't sleep.",
+  "Three hunters went after the {monster} of {site}. One came back, and he won't speak. {giver} is hiring.",
+  "The {monster} of {site} took {giver}'s {relation} last spring. {giver} has been saving coin ever since.",
+  "A bard wrote a song about the {monster} of {site}. Now every fool in {town} wants to fight it, and {giver} wants professionals.",
 ]
 
 [[quests]]
@@ -25,6 +30,8 @@ hooks = [
   "{giver} swears the {item} was stolen and hidden in {site}. Worth a fortune, or a curse.",
   "The {item} belonged to {giver}'s family for nine generations, until it was lost in {site}.",
   "A dying pilgrim told {giver} where the {item} lies: deep in {site}.",
+  "{giver} dreams of the {item} every night now. The dreams say it's in {site}, and they're getting louder.",
+  "A collector in a far city will pay a fortune for the {item}. {giver} knows it's in {site} and splits the take.",
 ]
 
 [[quests]]
@@ -36,6 +43,8 @@ hooks = [
   "{npc} robbed {giver} blind and fled toward {site}. There's a price on their head.",
   "{npc} burned a barn in {town} with a family inside. {giver} wants them brought to justice.",
   "{npc} sold {town} out to raiders. {giver} is paying to settle it.",
+  "{npc} poisoned the well in {town}. Six are dead. {giver} wants them in chains, or in the ground.",
+  "{npc} jilted {giver}'s {relation} at the altar and ran off with the dowry toward {site}.",
 ]
 
 [[quests]]
@@ -47,6 +56,7 @@ hooks = [
   "{site} is crawling with {monster}s, and {town}'s trade road runs right past it.",
   "Something woke the {monster}s of {site}. {giver} needs the road safe before the harvest.",
   "{giver}'s caravan never came back from {site}. The {monster}s did.",
+  "{site} is breeding {monster}s faster than {town} can bury its dead.",
 ]
 
 [[quests]]
@@ -58,6 +68,8 @@ hooks = [
   "Lights burn at {site} every night. Folk who go to look don't come back. {giver} wants answers.",
   "{giver}'s {relation} wandered into {site} sleepwalking and came out speaking in tongues.",
   "Bells ring from {site}, though it has no bells. {giver} is afraid.",
+  "Every bird in {town} flew toward {site} last night and didn't come back. {giver} wants to know why.",
+  "{giver} found a map in their attic, drawn in their own handwriting, leading to {site}. They've never been there.",
 ]
 
 [[quests]]
@@ -69,6 +81,63 @@ hooks = [
   "{npc} owes {town} a great deal of coin and is hiding behind hired muscle.",
   "{npc} has been skimming from {giver} for years. Time to collect.",
   "{npc} cheated half of {town} at dice. {giver} wants the money back, politely or not.",
+  "{npc} 'borrowed' the temple's silver for a sure thing. It wasn't. {giver} wants it back.",
+]
+
+[[quests]]
+kind = "rescue"
+title = "Rescue {giver}'s {relation} from {site}"
+mix = { combat = 2, trap = 1, social = 1 }
+final = "boss"
+hooks = [
+  "{giver}'s {relation} went into {site} three days ago on a dare. {giver} will pay anything.",
+  "Slavers took {giver}'s {relation} to {site}. There may still be time.",
+  "A ransom note came from {site}, written in blood. {giver} won't pay monsters; they'll pay you.",
+]
+
+[[quests]]
+kind = "hunt"
+title = "Hunt the {monster} pack near {site}"
+mix = { combat = 3, obstacle = 1 }
+final = "boss"
+hooks = [
+  "The {monster}s near {site} have grown bold. {giver} lost four sheep and a farmhand this week.",
+  "{giver} pays by the head for {monster}s, and {site} is crawling with them.",
+]
+
+# Sea quests: only offered to a party with a ship. "sea" = the site is on another landmass.
+[[quests]]
+kind = "salvage"
+title = "Salvage the {item} from {site}"
+mix = { combat = 2, obstacle = 1, trap = 1 }
+final = "boss"
+sea = true
+hooks = [
+  "The merchantman carrying the {item} broke up near {site}. {giver} paid for the cargo and wants it back.",
+  "Divers swear the {item} glints in the wreck at {site}. Something down there ate the last diver.",
+]
+
+[[quests]]
+kind = "pirates"
+title = "Burn out the pirates of {site}"
+mix = { combat = 3, social = 1 }
+final = "boss"
+sea = true
+hooks = [
+  "Pirates out of {site} have taken three ships this season. {giver} has had enough.",
+  "{npc} the pirate lord flies a flag of {town}-skulls from {site}. {giver} wants it torn down.",
+]
+
+[[quests]]
+kind = "plunder"
+title = "Plunder the lost {site}"
+mix = { puzzle = 2, trap = 2, combat = 2 }
+final = "boss"
+sea = true
+hooks = [
+  "Old charts mark {site} with a single word: GOLD. {giver} wants half.",
+  "{giver} spent forty years looking for {site}. Too old to go now, they'll fund whoever does.",
+  "Sailors whisper of {site}, where the {item} waits among the bones of every crew that came before.",
 ]
 
 
@@ -156,3 +225,158 @@ text = "a smug informant"
 stat = "cha"
 fail = "gold"
 target = "party"
+
+[[skills]]
+kind = "social"
+text = "a toll-troll on a bridge"
+stat = "cha"
+fail = "gold"
+target = "party"
+
+[[skills]]
+kind = "social"
+text = "a ghost who wants to be remembered"
+stat = "wis"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "social"
+text = "a nervous cultist"
+stat = "cha"
+fail = "1d6"
+target = "party"
+
+[[skills]]
+kind = "trap"
+text = "a scything-blade hallway"
+stat = "dex"
+fail = "3d6"
+target = "roller"
+
+[[skills]]
+kind = "trap"
+text = "a flooding chamber"
+stat = "str"
+fail = "1d10"
+target = "party"
+
+[[skills]]
+kind = "trap"
+text = "a false floor over spikes"
+stat = "dex"
+fail = "2d8"
+target = "roller"
+
+[[skills]]
+kind = "trap"
+text = "a cloud of spore-dust"
+stat = "con"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "puzzle"
+text = "a mural that rearranges itself"
+stat = "int"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "puzzle"
+text = "a chess game against a statue"
+stat = "int"
+fail = "2d8"
+target = "roller"
+
+[[skills]]
+kind = "puzzle"
+text = "a door that asks for a true name"
+stat = "wis"
+fail = "gold"
+target = "party"
+
+[[skills]]
+kind = "puzzle"
+text = "a star-chart lock"
+stat = "int"
+fail = "1d10"
+target = "roller"
+
+[[skills]]
+kind = "obstacle"
+text = "a rope bridge over a chasm"
+stat = "dex"
+fail = "2d6"
+target = "party"
+
+[[skills]]
+kind = "obstacle"
+text = "a blizzard pass"
+stat = "con"
+fail = "1d10"
+target = "party"
+
+[[skills]]
+kind = "obstacle"
+text = "a sucking bog"
+stat = "str"
+fail = "1d8"
+target = "party"
+
+[[skills]]
+kind = "obstacle"
+text = "a sandstorm"
+stat = "con"
+fail = "1d8"
+target = "party"
+
+# Sea skill checks: rolled during voyages. fail = damage to every hero; hull = damage to the ship.
+[[sea]]
+kind = "storm"
+text = "a howling storm"
+stat = "wis"
+fail = "1d8"
+hull = "3d8"
+
+[[sea]]
+kind = "storm"
+text = "a rogue wave"
+stat = "str"
+fail = "1d10"
+hull = "2d10"
+
+[[sea]]
+kind = "reef"
+text = "a hidden reef"
+stat = "wis"
+fail = "1d4"
+hull = "3d6"
+
+[[sea]]
+kind = "whirlpool"
+text = "a whirlpool"
+stat = "str"
+fail = "2d6"
+hull = "2d8"
+
+[[sea]]
+kind = "song"
+text = "a siren's song"
+stat = "wis"
+fail = "2d6"
+hull = "1d6"
+
+[[sea]]
+kind = "fog"
+text = "a fog bank full of whispers"
+stat = "int"
+fail = "1d4"
+hull = "1d4"
+
+[[sea]]
+kind = "ice"
+text = "drifting ice floes"
+stat = "dex"
+fail = "1d6"
+hull = "2d8"

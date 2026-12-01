@@ -10,38 +10,72 @@
 </head>
 <body>
 <header class="bar">
-  <h1>⚔ PI DND SANDBOX</h1>
+  <h1>⚔ PI DND</h1>
+  <nav id="tabs" class="tabs">
+    <button data-v="overview">1 OVERVIEW</button>
+    <button data-v="map">2 MAP</button>
+    <button data-v="heroes">3 HEROES</button>
+    <button data-v="battle">4 BATTLE</button>
+    <button data-v="saga">5 SAGA</button>
+    <button data-v="hall">6 HALL</button>
+    <button id="autobtn" class="auto" title="Cycle views automatically (A)">AUTO</button>
+  </nav>
   <span id="clock"></span>
   <span id="phase"></span>
   <span id="meta"></span>
   <a class="navlink" href="stats.html">STATS ›</a>
 </header>
 
-<main class="grid">
-  <section class="panel view-panel">
-    <h2 id="viewhead">WORLD</h2>
-    <div class="viewport"><canvas id="view"></canvas></div>
-    <div id="mods" class="mods"></div>
+<main id="views">
+  <section id="v-overview" class="view grid">
+    <section class="panel view-panel">
+      <h2 id="viewhead">WORLD</h2>
+      <div class="viewport"><canvas id="view"></canvas></div>
+      <div id="mods" class="mods"></div>
+    </section>
+    <section class="panel party-panel">
+      <h2>PARTY <span id="partyno" class="dim"></span></h2>
+      <div id="party" class="party"></div>
+    </section>
+    <section class="panel log-panel">
+      <h2>CHRONICLE</h2>
+      <ol id="ticker" class="ticker"></ol>
+    </section>
+    <section class="panel story-panel">
+      <h2 id="storyhead">THE STORY</h2>
+      <div id="story" class="story"></div>
+    </section>
+    <section class="panel info-panel">
+      <h2><span id="infohead">RECORDS</span> <span id="infodots" class="dots"></span></h2>
+      <div id="info" class="info"></div>
+    </section>
   </section>
 
-  <section class="panel party-panel">
-    <h2>PARTY <span id="partyno" class="dim"></span></h2>
-    <div id="party" class="party"></div>
+  <section id="v-map" class="view mapview" hidden>
+    <section class="panel worldmap"><h2>THE KNOWN WORLD <span id="mapmeta" class="dim"></span></h2><div class="mapbox"><canvas id="worldcv"></canvas></div></section>
+    <aside class="panel mapside" id="mapside"></aside>
   </section>
 
-  <section class="panel log-panel">
-    <h2>CHRONICLE</h2>
-    <ol id="ticker" class="ticker"></ol>
+  <section id="v-heroes" class="view heroview" hidden>
+    <aside class="panel roster" id="roster"></aside>
+    <section class="panel spotlight" id="spotlight"></section>
   </section>
 
-  <section class="panel story-panel">
-    <h2 id="storyhead">THE STORY</h2>
-    <div id="story" class="story"></div>
+  <section id="v-battle" class="view battleview" hidden>
+    <section class="panel battlemain"><h2 id="battlehead">BATTLE</h2><div class="viewport"><canvas id="battlecv"></canvas></div></section>
+    <aside class="panel battleside"><h2>FOES</h2><div id="foes" class="foes"></div><h2>BLOW BY BLOW</h2><ol id="blows" class="ticker"></ol></aside>
   </section>
 
-  <section class="panel info-panel">
-    <h2><span id="infohead">RECORDS</span> <span id="infodots" class="dots"></span></h2>
-    <div id="info" class="info"></div>
+  <section id="v-saga" class="view sagaview" hidden>
+    <section class="panel"><h2>CHAPTERS</h2><div id="chapters" class="chapters"></div></section>
+    <section class="panel"><h2>CHRONICLE OF THE WORLD</h2><ol id="chron" class="timeline"></ol></section>
+  </section>
+
+  <section id="v-hall" class="view hallview" hidden>
+    <section class="panel"><h2>RECORDS</h2><div id="h-records"></div><h2 style="margin-top:1em">RELICS</h2><div id="h-relics"></div></section>
+    <section class="panel"><h2>HALL OF THE FALLEN</h2><ol id="h-memorial" class="list"></ol></section>
+    <section class="panel"><h2>BESTIARY <span id="bestmeta" class="dim"></span></h2><div id="h-bestiary" class="bestiary"></div></section>
+    <section class="panel"><h2>NEMESES</h2><div id="h-nemeses"></div><h2 style="margin-top:1em">THE WORLD SO FAR</h2><div id="h-totals" class="bigtotals"></div></section>
   </section>
 </main>
 
@@ -53,6 +87,7 @@
   <button data-k="bless">✧ Bless</button>
   <button data-k="recruit">✚ Recruit</button>
   <button data-k="twist">↯ Twist</button>
+  <button data-k="storm">🌊 Storm</button>
   <button data-k="smite">☠ Smite</button>
   <button data-k="difficulty_down">− Easier</button>
   <button data-k="difficulty_up">+ Harder</button>
@@ -60,6 +95,7 @@
   <button data-k="day">☀ Day</button>
   <button data-k="motion">👁 Watch</button>
   <button data-k="speed">⏩ Speed</button>
+  <button data-k="view">📺 TV view</button>
 </div>
 
 <div id="flash" class="flash" hidden></div>

@@ -1,7 +1,7 @@
 import queue
 
 KINDS = ("encounter", "loot", "bless", "recruit", "smite", "twist", "difficulty_up", "difficulty_down",
-         "night", "day", "motion", "speed")
+         "night", "day", "motion", "speed", "view", "storm")
 
 FLASH = {
     "encounter": "⚡ The gods send MONSTERS",
@@ -16,7 +16,10 @@ FLASH = {
     "day": "⚡ The sun returns",
     "motion": "⚡ The party feels watched...",
     "speed": "⏩ Time shifts",
+    "view": "👁 The view shifts",
+    "storm": "⚡ The gods stir the seas",
 }
+VIEWS = ("overview", "map", "heroes", "battle", "saga", "hall")
 
 
 class GodsMixin:
@@ -35,8 +38,9 @@ class GodsMixin:
                 break
             req["input_id"] = self.store.insert("inputs", received_tick=self.tick, source=req["source"],
                                                 kind=req["kind"], target=req.get("target"))
-            self.totals["god_inputs"] += 1
-            self.last_input = {"text": FLASH[req["kind"]], "tick": self.tick, "source": req["source"]}
+            if req["kind"] != "view":
+                self.totals["god_inputs"] += 1
+                self.last_input = {"text": FLASH[req["kind"]], "tick": self.tick, "source": req["source"]}
             self.apply_input(req)
 
     def done(self, req, result):
@@ -113,6 +117,17 @@ class GodsMixin:
             self.speed = (self.speed + 1) % len(self.cfg["sim"]["speeds"])
             self.last_input["text"] = f"⏩ Speed: {names[self.speed]}"
             return self.done(req, names[self.speed])
+        if k == "view":
+            t = req.get("target")
+            cur = self.display.get("view") or "overview"
+            nxt = t if t in VIEWS or t == "auto" else VIEWS[(VIEWS.index(cur) + 1) % len(VIEWS)] if cur in VIEWS else "overview"
+            self.display = {"view": None if nxt == "auto" else nxt, "seq": self.display.get("seq", 0) + 1}
+            return self.done(req, nxt)
+        if k == "storm":
+            self.world.modifiers.append({"name": "The Gods' Tempest", "text": "The sea boils at the gods' command.",
+                                         "mods": {"sea_danger": 0.3}, "until_day": self.day + 1})
+            self.log("⚡ The gods whip the seas into a frenzy.", "god", 2)
+            return self.done(req, "tempest")
         if k == "motion":
             up = self.heroes_up()
             if not up:

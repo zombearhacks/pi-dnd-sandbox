@@ -1,10 +1,29 @@
-first_a = ["Bra", "Ka", "Ty", "Mo", "Ser", "El", "Gor", "Vi", "Ash", "Ro", "Fen", "Ul", "Da", "Ny", "Qui", "Ha", "Ze", "Lo", "Thri", "Wy", "Os", "Ma", "Ir", "Je", "Pa", "Cor", "Sa", "Bel", "Fa", "Ki"]
-first_b = ["nn", "ra", "lin", "dra", "ric", "wyn", "tha", "mir", "vos", "dek", "ssa", "lan", "bur", "na", "rith", "gan", "lia", "tor", "vel", "ka", "dun", "ris", "mae", "rek", "zel", "dor", "via", "bek", "lo", "th"]
-surname_a = ["Iron", "Ash", "Thorn", "Stone", "Grey", "Black", "Oak", "Frost", "Red", "Wolf", "Storm", "Bright", "Hollow", "Under", "Gold", "Raven", "Moss", "Dusk", "Salt", "Hart"]
-surname_b = ["hand", "brook", "wood", "mantle", "fell", "shield", "song", "whistle", "bane", "ridge", "barrow", "field", "kettle", "hammer", "wick", "veil", "more", "stride", "crest", "root"]
-town_a = ["Bram", "Oster", "Wil", "Ked", "Thorn", "Mar", "Fal", "Cold", "Haver", "Glen", "Rook", "Dun", "Ember", "Sil", "Tarn", "Lark"]
-town_b = ["ford", "wick", "holm", "stead", "haven", "mere", "bury", "gate", "moor", "dale", "watch", "cross", "fall", "reach"]
-site_adj = ["Weeping", "Ashen", "Sunken", "Howling", "Black", "Forgotten", "Rotting", "Crimson", "Silent", "Shattered", "Hollow", "Drowned", "Gilded", "Broken", "Thorned", "Pale"]
-site_noun = { dungeon = ["Halls", "Depths", "Vaults", "Warrens"], cave = ["Hollow", "Grotto", "Caves", "Maw"], ruin = ["Keep", "Abbey", "Ruins", "Bastion"], tower = ["Spire", "Tower", "Needle", "Observatory"], crypt = ["Crypt", "Barrow", "Tomb", "Ossuary"], lair = ["Lair", "Roost", "Nest", "Den"] }
-npc_roles = ["innkeeper", "priest", "smith", "reeve", "merchant", "hedge-witch", "captain", "scholar", "fence", "farmer"]
-traits = ["bold", "cautious", "greedy", "pious", "reckless", "steady"]
+first_a = ["Bra", "Ka", "Ty", "Mo", "Ser", "El", "Gor", "Vi", "Ash", "Ro", "Fen", "Ul", "Da", "Ny", "Qui", "Ha", "Ze", "Lo", "Thri", "Wy", "Os", "Ma", "Ir", "Je", "Pa", "Cor", "Sa", "Bel", "Fa", "Ki",
+  "Al", "Bri", "Cael", "Dor", "Ey", "Gwen", "Hal", "Isa", "Jor", "Kel", "Lyr", "Mer", "Nel", "Ori", "Per", "Rhi", "Sol", "Tam", "Ury", "Vor", "Xan", "Yse", "Zor", "Ade", "Bor", "Cy", "Dru", "Ela", "Fi", "Gal",
+  "Hel", "Ivo", "Jun", "Kor", "Lae", "Mi", "Nor", "Oda", "Pip", "Rau", "Sib", "Tor", "Una", "Vel", "Wen", "Yar", "Zil", "Ama", "Beo", "Cas"]
+first_b = ["nn", "ra", "lin", "dra", "ric", "wyn", "tha", "mir", "vos", "dek", "ssa", "lan", "bur", "na", "rith", "gan", "lia", "tor", "vel", "ka", "dun", "ris", "mae", "rek", "zel", "dor", "via", "bek", "lo", "th",
+  "ndra", "ric", "mund", "ion", "wen", "sk", "brand", "ette", "ara", "ix", "ius", "olf", "ora", "ys", "ane", "en", "us", "ia", "ard", "elle", "o", "an", "ir", "ova", "ek", "ith", "una", "is", "ald", "ira"]
+surname_a = ["Iron", "Ash", "Thorn", "Stone", "Grey", "Black", "Oak", "Frost", "Red", "Wolf", "Storm", "Bright", "Hollow", "Under", "Gold", "Raven", "Moss", "Dusk", "Salt", "Hart",
+  "Brine", "Copper", "Elder", "Fire", "Glen", "High", "Ivy", "Long", "Marsh", "North", "Pike", "Quick", "Rook", "Silver", "Tide", "Vale", "White", "Wind", "Amber", "Bone",
+  "Cinder", "Deep", "Fair", "Gull", "Holly", "Kettle", "Lantern", "Mire", "Night", "Pebble", "Rain", "Swift", "Tall", "Wren", "Winter", "Briar", "Coral", "Drift", "Fern", "Heron"]
+surname_b = ["hand", "brook", "wood", "mantle", "fell", "shield", "song", "whistle", "bane", "ridge", "barrow", "field", "kettle", "hammer", "wick", "veil", "more", "stride", "crest", "root",
+  "water", "bottom", "cloak", "dale", "fist", "gate", "heart", "keel", "low", "mark", "oar", "ward", "sail", "spark", "thorne", "vane", "weather", "wright", "bow", "born",
+  "brand", "coat", "foot", "glow", "horn", "lock", "moor", "rider", "shore", "smith", "stone", "tooth", "well", "wing", "beard", "blade", "mane", "rest", "run", "spire"]
+town_a = ["Bram", "Oster", "Wil", "Ked", "Thorn", "Mar", "Fal", "Cold", "Haver", "Glen", "Rook", "Dun", "Ember", "Sil", "Tarn", "Lark",
+  "Ash", "Brine", "Corn", "Drift", "East", "Fern", "Gull", "Harrow", "Iver", "Kings", "Lantern", "Mill", "Nether", "Oak", "Pen", "Quarry",
+  "Raven", "Salt", "Tide", "Upper", "Wester", "Wind", "Yew", "Amber", "Black", "Copper", "Deep", "Elder", "Frost", "Gold", "Holly", "Kettle"]
+town_b = ["ford", "wick", "holm", "stead", "haven", "mere", "bury", "gate", "moor", "dale", "watch", "cross", "fall", "reach",
+  "port", "harbor", "ton", "by", "thorpe", "march", "well", "brook", "field", "hollow", "landing", "point", "rest", "shire", "stone", "vale", "keep", "bridge", "mouth", "quay"]
+site_adj = ["Weeping", "Ashen", "Sunken", "Howling", "Black", "Forgotten", "Rotting", "Crimson", "Silent", "Shattered", "Hollow", "Drowned", "Gilded", "Broken", "Thorned", "Pale",
+  "Whispering", "Burning", "Frozen", "Screaming", "Starless", "Bleeding", "Cursed", "Endless", "Gloom", "Iron", "Jade", "Lost", "Moonlit", "Obsidian", "Red", "Salt",
+  "Twisted", "Veiled", "Wretched", "Bone", "Coral", "Dreaming", "Ember", "Grinning", "Hungry", "Last", "Mirror", "Nameless", "Sorrow", "Thunder", "Umbral", "Withered"]
+site_noun = { dungeon = ["Halls", "Depths", "Vaults", "Warrens", "Pits", "Labyrinth"], cave = ["Hollow", "Grotto", "Caves", "Maw", "Throat", "Deeps"], ruin = ["Keep", "Abbey", "Ruins", "Bastion", "Citadel", "Manor"], tower = ["Spire", "Tower", "Needle", "Observatory", "Lighthouse", "Beacon"], crypt = ["Crypt", "Barrow", "Tomb", "Ossuary", "Catacombs", "Mausoleum"], lair = ["Lair", "Roost", "Nest", "Den", "Eyrie", "Hoard"], temple = ["Temple", "Ziggurat", "Sanctum", "Shrine", "Altar"], wreck = ["Wreck", "Hulk", "Shipgrave", "Ribs"], cove = ["Cove", "Grotto", "Inlet", "Hideout"], pyramid = ["Pyramid", "Necropolis", "Sepulchre", "Obelisk"], barrow = ["Barrow", "Mound", "Cairn", "Howe"] }
+island_a = ["Gull", "Brine", "Skull", "Pearl", "Coral", "Thunder", "Mist", "Ember", "Bone", "Siren", "Turtle", "Whale", "Cinder", "Jade", "Amber", "Raven",
+  "Lantern", "Kraken", "Storm", "Saltmarsh", "Moon", "Sun", "Glass", "Ghost", "Wreck", "Drum", "Serpent", "Crown", "Ash", "Iron", "Rook", "Widow"]
+island_b = ["Isle", "Rock", "Key", "Atoll", "Reach", "Holm", "Cay", "Spit", "Skerry", "Tor", "Haven", "Crag"]
+isles = ["the {a} Isles", "the {a} Archipelago", "{a} Isle", "{a} {b}", "Isle of {n}", "{n}'s {b}", "{a} {b}"]
+continents = ["the {a} Reach", "the {a}lands", "{n}ia", "the {a} Expanse", "{n}", "the Kingdom of {n}", "the {a} Wilds", "{n}mark"]
+ship_a = ["Salted", "Drunken", "Lucky", "Crimson", "Silver", "Wandering", "Iron", "Black", "Merry", "Restless", "Brave", "Howling", "Golden", "Grey", "Midnight", "Stubborn", "Laughing", "Second", "Last", "Sea"]
+ship_b = ["Wyrm", "Gull", "Maiden", "Widow", "Lantern", "Dagger", "Mermaid", "Kraken", "Fortune", "Promise", "Tempest", "Lark", "Oath", "Shanty", "Albatross", "Heron", "Barnacle", "Courage", "Chance", "Ghost"]
+npc_roles = ["innkeeper", "priest", "smith", "reeve", "merchant", "hedge-witch", "captain", "scholar", "fence", "farmer", "harbormaster", "cartographer", "fisher", "shipwright", "alchemist", "bard", "watch-sergeant", "gravedigger", "baker", "lighthouse keeper"]
+traits = ["bold", "cautious", "greedy", "pious", "reckless", "steady", "curious", "loyal"]

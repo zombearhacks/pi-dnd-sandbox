@@ -14,26 +14,39 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 STATS_SQL = {
     "d20": "SELECT natural AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' GROUP BY natural ORDER BY natural",
     "bands": "SELECT band AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' GROUP BY band ORDER BY n DESC",
-    "kills_by_monster": "SELECT monster_kind AS k, COUNT(*) AS n FROM kills GROUP BY monster_kind ORDER BY n DESC LIMIT 12",
-    "deaths_by_class": "SELECT class AS k, COUNT(*) AS n FROM heroes WHERE fate IS NOT NULL GROUP BY class ORDER BY n DESC",
-    "deaths_by_level": "SELECT final_level AS k, COUNT(*) AS n FROM heroes WHERE fate IS NOT NULL GROUP BY final_level ORDER BY final_level",
+    "kills_by_monster": "SELECT monster_kind AS k, COUNT(*) AS n FROM kills GROUP BY monster_kind ORDER BY n DESC LIMIT 16",
+    "deaths_by_class": "SELECT class AS k, COUNT(*) AS n FROM heroes WHERE fate='died' GROUP BY class ORDER BY n DESC",
+    "deaths_by_level": "SELECT final_level AS k, COUNT(*) AS n FROM heroes WHERE fate='died' GROUP BY final_level ORDER BY final_level",
+    "fates": "SELECT COALESCE(fate, 'adventuring') AS k, COUNT(*) AS n FROM heroes GROUP BY fate ORDER BY n DESC",
     "quest_outcomes": "SELECT status AS k, COUNT(*) AS n FROM quests GROUP BY status ORDER BY n DESC",
+    "quest_kinds": "SELECT kind AS k, COUNT(*) AS n FROM quests GROUP BY kind ORDER BY n DESC",
     "quests_by_difficulty": "SELECT difficulty AS k, ROUND(100.0*SUM(status='done')/COUNT(*),1) AS n FROM quests WHERE status!='active' GROUP BY difficulty ORDER BY difficulty",
     "luckiest": """SELECT h.name || ' (' || h.class || ')' AS k, ROUND(1.0*SUM(r.natural*r.n)/SUM(r.n),2) AS n
                    FROM roll_counts r JOIN heroes h ON h.id=r.actor_id WHERE r.actor_kind='hero' GROUP BY r.actor_id
                    HAVING SUM(r.n) >= 50 ORDER BY n DESC LIMIT 8""",
     "top_killers": """SELECT h.name || ' (' || h.class || ')' AS k, COUNT(*) AS n FROM kills k JOIN heroes h ON h.id=k.hero_id
                       GROUP BY k.hero_id ORDER BY n DESC LIMIT 8""",
-    "gold_by_reason": "SELECT reason AS k, SUM(amount) AS n FROM gold WHERE reason NOT LIKE 'quest %' GROUP BY reason ORDER BY ABS(SUM(amount)) DESC LIMIT 10",
+    "gold_by_reason": """SELECT CASE WHEN reason LIKE 'quest %' THEN 'quest rewards' ELSE reason END AS k, SUM(amount) AS n
+                         FROM gold GROUP BY 1 ORDER BY ABS(SUM(amount)) DESC LIMIT 14""",
     "class_survival": """SELECT class AS k, ROUND(AVG(COALESCE(ended_day, (SELECT MAX(day) FROM events)) - joined_day),1) AS n
                          FROM heroes GROUP BY class ORDER BY n DESC""",
+    "race_counts": "SELECT race AS k, COUNT(*) AS n FROM heroes GROUP BY race ORDER BY n DESC",
+}
+
+HERO_SQL = {
+    "kills": "SELECT monster_kind AS k, COUNT(*) AS n, MAX(monster_level) AS lvl, SUM(boss) AS bosses FROM kills WHERE hero_id=? GROUP BY 1 ORDER BY 2 DESC LIMIT 12",
+    "d20": "SELECT natural AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' AND actor_id=? GROUP BY natural ORDER BY natural",
+    "bands": "SELECT band AS k, SUM(n) AS n FROM roll_counts WHERE actor_kind='hero' AND actor_id=? GROUP BY band",
+    "gold": """SELECT CASE WHEN reason LIKE 'quest %' THEN 'quest rewards' ELSE reason END AS k, SUM(amount) AS n
+               FROM gold WHERE hero_id=? GROUP BY 1 ORDER BY ABS(SUM(amount)) DESC LIMIT 8""",
+    "events": "SELECT day, kind, importance AS imp, text FROM events WHERE hero_id=? AND importance>=1 ORDER BY id DESC LIMIT 30",
 }
 
 
 class Handler(BaseHTTPRequestHandler):
     engine = None
     db_path = None
-    _stats_cache = (0, None)
+    _cache = {}
 
     def log_message(self, *args):
         pass
@@ -48,13 +61,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        path = self.path.split("?")[0]
-        if path == "/api/state":
-            return self.send(200, self.engine.public)
-        if path == "/api/stats":
-            return self.send(200, self.stats())
-        if path == "/api/insights":
-            return self.send(200, self.insights())
+        path, _, query = self.path.partition("?")
+        try:
+            if path == "/api/state":
+                return self.send(200, self.engine.public)
+            if path == "/api/world":
+                since = query.split("since=")[-1] if "since=" in query else None
+                w = self.engine.world_public
+                if since is not None and since == str(w.get("version")):
+                    return self.send(200, {"version": w.get("version"), "same": True})
+                return self.send(200, w)
+            if path == "/api/stats":
+                return self.send(200, self.cached("stats", 15, self.stats))
+            if path == "/api/insights":
+                return self.send(200, self.cached("insights", 30, self.insights))
+            if path == "/api/chronicle":
+                return self.send(200, self.cached("chronicle", 10, self.chronicle))
+            if path == "/api/bestiary":
+                return self.send(200, self.cached("bestiary", 30, self.bestiary))
+            if path == "/api/roster":
+                return self.send(200, self.cached("roster", 15, self.roster))
+            if path.startswith("/api/hero/"):
+                return self.send(200, self.hero(int(path.rsplit("/", 1)[1])))
+        except ValueError:
+            return self.send(400, {"error": "bad request"})
         if path == "/":
             path = "/index.html"
         f = (WEB / path.lstrip("/")).resolve()
@@ -71,37 +101,73 @@ class Handler(BaseHTTPRequestHandler):
             kind = body.get("kind")
             if kind not in KINDS:
                 return self.send(400, {"error": f"kind must be one of {KINDS}"})
-            self.engine.submit(kind, "web", body.get("target"))
+            target = body.get("target")
+            self.engine.submit(kind, "web", str(target)[:60] if target is not None else None)
             return self.send(200, {"ok": True})
         except (ValueError, json.JSONDecodeError) as e:
             return self.send(400, {"error": str(e)})
 
-    def stats(self):
-        ts, cached = Handler._stats_cache
-        if cached and time.monotonic() - ts < 15:
-            return cached
+    def cached(self, key, ttl, fn):
+        ts, val = Handler._cache.get(key, (0, None))
+        if val is not None and time.monotonic() - ts < ttl:
+            return val
         db = reader(self.db_path)
         try:
-            out = {k: [dict(r) for r in db.execute(q)] for k, q in STATS_SQL.items()}
+            val = fn(db)
         finally:
             db.close()
-        Handler._stats_cache = (time.monotonic(), out)
-        return out
+        Handler._cache[key] = (time.monotonic(), val)
+        return val
 
+    def stats(self, db):
+        return {k: [dict(r) for r in db.execute(q)] for k, q in STATS_SQL.items()}
 
-    _insights_cache = (0, None)
+    def insights(self, db):
+        return insights.compute(db, self.engine.public)
 
-    def insights(self):
-        ts, cached = Handler._insights_cache
-        if cached is not None and time.monotonic() - ts < 30:
-            return cached
+    def chronicle(self, db):
+        rows = db.execute("SELECT day, kind, importance AS imp, text FROM events WHERE importance>=2 "
+                          "AND kind NOT IN ('combat') ORDER BY id DESC LIMIT 160").fetchall()
+        return {"events": [dict(r) for r in rows], "saga": self.engine.saga[::-1] if hasattr(self.engine, "saga") else []}
+
+    def bestiary(self, db):
+        rows = db.execute("SELECT monster_kind AS kind, COUNT(*) AS kills, MAX(monster_level) AS max_level, "
+                          "SUM(boss) AS bosses, MIN(day) AS first_day FROM kills GROUP BY 1 ORDER BY 2 DESC").fetchall()
+        mons = self.engine.c.monsters
+        killers = dict(self.engine.killers)
+        out = []
+        for r in rows:
+            m = mons.get(r["kind"], {})
+            out.append(dict(r) | {"heroes_slain": killers.get(r["kind"], 0), "art": m.get("art"), "pal": m.get("pal"),
+                                  "abilities": m.get("abilities", []), "terrain": m.get("terrain", []),
+                                  "levels": [m.get("min"), m.get("max")]})
+        seen = {r["kind"] for r in rows}
+        unseen = len([k for k in mons if k not in seen])
+        return {"monsters": out, "unseen": unseen, "total": len(mons)}
+
+    def roster(self, db):
+        rows = db.execute("SELECT id, name, race, class, trait, party_no, joined_day, ended_day, fate, cause, final_level "
+                          "FROM heroes ORDER BY id DESC LIMIT 300").fetchall()
+        return [dict(r) for r in rows]
+
+    def hero(self, hid):
+        e = self.engine
+        live = next((h for h in list(e.party) + list(e.recruits) if h.id == hid), None)
         db = reader(self.db_path)
         try:
-            out = insights.compute(db, self.engine.public)
+            row = db.execute("SELECT final_state, fate, cause, ended_day FROM heroes WHERE id=?", (hid,)).fetchone()
+            if not live and not row:
+                return {"error": "no such hero"}
+            data = live.to_dict() if live else json.loads(row["final_state"])
+            out = {"hero": data, "live": bool(live), "fate": row and row["fate"], "cause": row and row["cause"],
+                   "ended_day": row and row["ended_day"]}
+            if live:
+                out["public"] = e.hero_public(live)
+            for k, q in HERO_SQL.items():
+                out[k] = [dict(r) for r in db.execute(q, (hid,))]
+            return out
         finally:
             db.close()
-        Handler._insights_cache = (time.monotonic(), out)
-        return out
 
 
 def serve(engine, db_path, host, port):

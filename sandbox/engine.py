@@ -1,4 +1,5 @@
 import json
+import math
 import queue
 import random
 import time
@@ -6,16 +7,21 @@ import time
 from .adventure import AdventureMixin
 from .combat import CombatMixin
 from .gods import GodsMixin
+from .lore import LoreMixin
 from .names import Namer
 from .rules import Hero, Rules, STATS, parse_dice, xp_for_next
-from .world import World
+from .sea import SeaMixin
+from .world import CH, CW, World
 
+FORMAT = 2  # snapshot format (ADR 0005). Older saves are archived, not migrated.
 TOTAL_KEYS = ("kills", "bosses", "gold_earned", "gold_spent", "quests_done", "quests_failed", "quests_abandoned",
               "deaths", "wipes", "nat20", "nat1", "rolls", "crits", "potions", "parties", "level_ups",
-              "encounters", "world_events", "god_inputs", "legends", "heroes")
+              "encounters", "world_events", "god_inputs", "legends", "heroes", "retired", "discoveries",
+              "leagues", "ships", "wrecks", "storms", "relics", "goals")
+VIEWS = ("overview", "map", "heroes", "battle", "saga", "hall")
 
 
-class Engine(CombatMixin, AdventureMixin, GodsMixin):
+class Engine(CombatMixin, AdventureMixin, GodsMixin, LoreMixin, SeaMixin):
     def __init__(self, content, store, seed=None, verbose=False):
         self.c = content
         self.cfg = content.cfg
@@ -24,14 +30,16 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.verbose = verbose
         self.inbox = queue.Queue()
         self.public = {}
+        self.world_public = {"version": -1}
         self.last_save = time.monotonic()
         state = store.latest()
-        if state:
+        if state and state.get("format") == FORMAT:
             self.load(state)
             self.log(f"The world stirs again after a long sleep. (resumed at tick {self.tick})", "system", 1)
         else:
             self.new_game(seed)
         self.publish()
+        self.world_map()
 
     # ---------- lifecycle ----------
 
@@ -40,10 +48,8 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.seed = seed
         self.rng = random.Random(seed)
         self.namer = Namer(self.rng, self.c.names)
-        self.world = World.generate(self.rng, self.cfg["sim"], self.namer)
-        for loc in self.world.locations.values():
-            self.store.insert("locations", id=loc["id"], name=loc["name"], kind=loc["kind"], x=loc["x"], y=loc["y"],
-                              created_tick=0)
+        self.world = World(seed)
+        self.hook_world()
         self.tick = 0
         self.day = 1
         self.minute = 8 * 60
@@ -55,8 +61,10 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.combat = None
         self.path = []
         self.dest_id = None
+        self.dest_pos = None
         self.loc_id = None
         self.pos = [0, 0]
+        self.ship = None
         self.totals = {k: 0 for k in TOTAL_KEYS}
         self.records = {}
         self.killers = {}
@@ -72,25 +80,64 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.night_override = None
         self.speed = self.cfg["sim"]["default_speed"]
         self.saga = []
+        self.display = {"view": None, "seq": 0}
         self.store.meta("seed", seed)
+        self.store.meta("format", FORMAT)
         self.store.meta("created", time.strftime("%Y-%m-%d %H:%M:%S"))
         self.log(f"A new world is born. Seed {seed}.", "system", 3)
+        self.found_home()
         self.form_party()
         self.save()
+
+    def hook_world(self):
+        w = self.world
+        w.namer = self.namer
+        w.on_discover = self.discovered
+        w.on_place = lambda loc: self.store.insert("locations", id=loc["id"], name=loc["name"], kind=loc["kind"],
+                                                   x=loc["x"], y=loc["y"], created_tick=getattr(self, "tick", 0))
+
+    def found_home(self):
+        """Six towns and a handful of sites on the home landmass, all known from the start."""
+        w = self.world
+        towns = self.cfg["sim"]["towns"]
+        start = min(((x, y) for x in range(-12, 13) for y in range(-6, 7) if not w.is_water(x, y)),
+                    key=lambda c: abs(c[0]) + abs(c[1]), default=(0, 0))
+        w.identify(start, quiet=True)
+        allowed = {"s", "p", "f", "j", "d", "h", "n"}
+        home = w.landmass_at(*start)
+        coast = [(x, y) for x in range(start[0] - 40, start[0] + 41) for y in range(start[1] - 22, start[1] + 23)
+                 if w.terrain_at(x, y) in allowed and w.landmass_at(x, y) == home and w.coastal(x, y)]
+        self.rng.shuffle(coast)
+        for cell in coast:  # two harbors, so the party can one day buy a ship
+            if len([t for t in w.towns() if t["port"]]) >= 2:
+                break
+            w.place_at("town", cell, self.rng, spacing=12)
+        while len(w.towns()) < towns:
+            i = len(w.towns())
+            if not w.place("town", self.namer.town(), self.rng, allowed, spacing=9, near=start, radius=18 + 3 * i):
+                break
+        for i in range(self.cfg["sim"]["sites"]):
+            kind = ("dungeon", "cave", "ruin", "tower", "crypt", "lair")[i % 6]
+            w.place(kind, self.namer.site(kind), self.rng, allowed | {"m", "x"}, spacing=4, near=start, radius=22)
+        for t in w.towns():
+            w.reveal(t["x"], t["y"], 2)
+        for l in w.locations.values():
+            w.landmass_at(l["x"], l["y"])
 
     def state(self):
         v, internal, g = self.rng.getstate()
         return {
-            "seed": self.seed, "rng": [v, list(internal), g], "tick": self.tick, "day": self.day,
+            "format": FORMAT, "seed": self.seed, "rng": [v, list(internal), g], "tick": self.tick, "day": self.day,
             "minute": self.minute, "phase": self.phase, "stage": self.stage,
             "party": [h.to_dict() for h in self.party], "recruits": [h.to_dict() for h in self.recruits],
             "quest": self.quest, "combat": self.combat, "path": self.path, "dest_id": self.dest_id,
-            "loc_id": self.loc_id, "pos": self.pos, "totals": self.totals, "records": self.records,
+            "dest_pos": self.dest_pos, "loc_id": self.loc_id, "pos": self.pos, "ship": self.ship,
+            "totals": self.totals, "records": self.records,
             "killers": self.killers, "memorial": self.memorial, "ticker": self.ticker,
             "highlights": self.highlights, "pending": self.pending, "last_input": self.last_input,
             "difficulty": self.difficulty, "next_id": self.next_id, "next_mid": self.next_mid,
             "party_no": self.party_no, "night_override": self.night_override,
-            "speed": self.speed, "saga": self.saga,
+            "speed": self.speed, "saga": self.saga, "display": self.display,
             "names_used": sorted(self.namer.used), "world": self.world.to_dict(),
         }
 
@@ -101,12 +148,11 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.rng.setstate((v, tuple(internal), g))
         self.namer = Namer(self.rng, self.c.names, s["names_used"])
         self.world = World.from_dict(s["world"])
-        for k in ("tick", "day", "minute", "phase", "stage", "quest", "combat", "dest_id", "loc_id", "pos",
-                  "records", "killers", "memorial", "ticker", "highlights", "pending", "last_input",
-                  "difficulty", "next_id", "next_mid", "party_no", "night_override"):
+        self.hook_world()
+        for k in ("tick", "day", "minute", "phase", "stage", "quest", "combat", "dest_id", "dest_pos", "loc_id",
+                  "pos", "ship", "records", "killers", "memorial", "ticker", "highlights", "pending", "last_input",
+                  "difficulty", "next_id", "next_mid", "party_no", "night_override", "speed", "saga", "display"):
             setattr(self, k, s[k])
-        self.speed = s.get("speed", self.cfg["sim"]["default_speed"])
-        self.saga = s.get("saga", [])
         self.path = [tuple(p) for p in s["path"]]
         self.totals = {k: 0 for k in TOTAL_KEYS} | s["totals"]
         self.party = [Hero(**h) for h in s["party"]]
@@ -131,6 +177,8 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         if self.phase not in ("combat", "wiped") and not any(h.alive for h in self.party):
             self.party_wiped("their wounds")
         self.publish()
+        if self.tick % 6 == 0:
+            self.world_map()
 
     def run(self, stop=None):
         save_s = self.cfg["sim"]["save_every_seconds"]
@@ -195,6 +243,11 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
             total = total * v if key.endswith("_mult") else total + v
         return total
 
+    def region(self, pos=None):
+        """Far lands are deadlier and richer: +1 danger per ~70 cells from the origin, capped at 5."""
+        x, y = pos or self.pos
+        return min(5, int(math.hypot(x, y * 1.6) // 70))
+
     # ---------- dice ----------
 
     def roll(self, expr, crit=False):
@@ -227,11 +280,12 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         ctx = ctx or {}
         self.store.insert("rolls", tick=self.tick, actor_kind="hero" if is_hero else "monster",
                           actor_id=actor.id, actor_name=actor.name, purpose=purpose, natural=nat, modifier=bonus,
-                          total=total, target=target, band=band, quest_id=self.quest and self.quest["id"],
+                          total=total, target=target, band=band, quest_id=self.quest and self.quest.get("id"),
                           encounter_id=ctx.get("encounter_id"))
         self.totals["rolls"] += 1
         if is_hero:
             actor.count("rolls")
+            actor.count("natsum", nat)
             if nat == 20:
                 self.totals["nat20"] += 1
                 actor.count("nat20")
@@ -267,13 +321,14 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
             self.level_up(h, quiet=True)
         h.xp = 0
         h.hp, h.mana = h.max_hp, h.max_mana
+        self.give_backstory(h)
         self.totals["heroes"] += 1
         self.store_hero(h)
         self.record("biggest_stat", self.rules.biggest_stat(h)[1], h.name, self.rules.biggest_stat(h)[0].upper())
         return h
 
     def describe(self, h):
-        return f"{h.name} the {h.race} {h.cls}"
+        return f"{h.title} the {h.race} {h.cls}"
 
     def store_hero(self, h, fate=None, cause=None):
         row = dict(name=h.name, race=h.race, **{"class": h.cls}, trait=h.trait, party_no=h.party_no,
@@ -287,7 +342,8 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.party_no += 1
         self.totals["parties"] += 1
         p = self.cfg["party"]
-        town = self.rng.choice(self.world.towns())
+        home = [t for t in self.world.towns() if self.region((t["x"], t["y"])) <= 1] or self.world.towns()
+        town = self.rng.choice(home)
         self.loc_id = town["id"]
         self.pos = [town["x"], town["y"]]
         self.world.reveal(*self.pos, self.cfg["sim"]["reveal_radius"])
@@ -295,6 +351,7 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
                       for _ in range(p["start_size"])]
         self.phase, self.stage = "town", "rest"
         self.quest = self.combat = None
+        self.path, self.dest_id, self.dest_pos = [], None, None
         names = ", ".join(self.describe(h) for h in self.party)
         self.log(f"Party #{self.party_no} gathers in {town['name']}: {names}.", "party", 3)
 
@@ -323,11 +380,15 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         self.record("highest_level", h.level, h.name, f"{h.race} {h.cls}")
         cap = self.cfg["difficulty"]["level_cap"]
         if h.level >= cap:
-            self.log(f"★ {h.name} reaches level {cap}. Fate demands a last stand...", "legend", 3, hero=h)
+            self.log(f"★ {h.title} reaches level {cap}. Fate demands a last stand...", "legend", 3, hero=h)
+            h.note(self.day, f"Reached level {cap} and walked out to meet fate.")
             self.totals["legends"] += 1
             self.kill_hero(h, "a fated last stand against the dark", fate="legend")
         else:
             self.log(f"▲ {h.name} reaches level {h.level}!", "level", 2 if h.level % 5 == 0 else 1, hero=h)
+            if h.level % 5 == 0:
+                h.note(self.day, f"Reached level {h.level}.")
+            self.check_goal(h)
 
     def give_gold(self, h, amount, reason):
         amount = int(amount)
@@ -349,21 +410,25 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
         h.status = "dead"
         h.hp = 0
         days = self.day - h.joined_day
-        self.totals["deaths"] += 1
+        if fate == "died":
+            self.totals["deaths"] += 1
+        h.note(self.day, {"died": f"Died: {cause}.", "legend": "Became a legend.", "retired": f"Retired: {cause}."}[fate])
         self.store_hero(h, fate=fate, cause=cause)
-        self.memorial.append({"name": h.name, "race": h.race, "cls": h.cls, "level": h.level, "day": self.day,
-                              "days": days, "cause": cause, "kills": h.tally.get("kills", 0), "fate": fate,
-                              "party_no": h.party_no})
-        self.memorial = self.memorial[-60:]
-        self.record("longest_lived", days, h.name, f"{days} days, fell to {cause}")
+        self.memorial.append({"id": h.id, "name": h.title, "race": h.race, "cls": h.cls, "level": h.level,
+                              "day": self.day, "days": days, "cause": cause, "kills": h.tally.get("kills", 0),
+                              "fate": fate, "party_no": h.party_no})
+        self.memorial = self.memorial[-80:]
+        self.record("longest_lived", days, h.name, f"{days} days, {cause}")
         if killer:
             self.killers[killer] = self.killers.get(killer, 0) + 1
-        if self.loc_id:
+        if self.loc_id and fate == "died":
             self.world.locations[self.loc_id]["deaths"] += 1
             self.world.remember(self.loc_id, self.day, f"{h.name} fell to {cause}.")
-        if fate != "legend":
+        if fate == "died":
             self.log(f"☠ {self.describe(h)} (lvl {h.level}) has died: {cause}.", "death", 3, hero=h)
-        self.beat(f"{h.name} died ({cause}).")
+            self.mourn(h, killer)
+        self.drop_relic(h, fate)
+        self.beat(f"{h.name} {'died' if fate == 'died' else fate} ({cause}).")
 
     # ---------- records & log ----------
 
@@ -391,57 +456,83 @@ class Engine(CombatMixin, AdventureMixin, GodsMixin):
     def phase_text(self):
         loc = self.world.locations.get(self.loc_id)
         dest = self.world.locations.get(self.dest_id)
+        at_sea = self.world.is_water(*self.pos)
         if self.phase == "combat":
             return f"In battle: {self.combat['label']}"
-        if self.phase == "travel" and dest:
-            return f"Travelling to {dest['name']}"
+        if self.phase == "travel":
+            where = dest["name"] if dest else "uncharted waters"
+            return f"{'Sailing' if at_sea else 'Travelling'} to {where}"
         if self.phase == "quest" and loc:
             return f"Delving into {loc['name']}"
         if self.phase == "town" and loc:
             return f"Resting in {loc['name']}"
         return "The world waits for new heroes"
 
+    def hero_public(self, h):
+        r = self.rules
+        return {
+            "id": h.id, "name": h.name, "title": h.titles[-1] if h.titles else "", "titles": h.titles,
+            "race": h.race, "cls": h.cls, "trait": h.trait, "level": h.level,
+            "xp": h.xp, "xp_next": xp_for_next(h.level), "hp": max(0, h.hp), "max_hp": h.max_hp,
+            "mana": h.mana, "max_mana": h.max_mana, "gold": h.gold, "stats": h.stats, "ac": r.ac(h),
+            "weapon": h.weapon, "armor": h.armor, "trinket": h.trinket and h.trinket["name"],
+            "relic": h.relic and h.relic["name"], "potions": h.potions, "condition": h.condition(),
+            "conds": h.conds, "blessed": h.blessed, "kills": h.tally.get("kills", 0),
+            "days": self.day - h.joined_day, "nat20": h.tally.get("nat20", 0), "nat1": h.tally.get("nat1", 0),
+            "goal": self.goal_public(h), "bonds": self.bonds_public(h),
+        }
+
     def publish(self):
         loc = self.world.locations.get(self.loc_id)
-        r = self.rules
-        party = []
-        for h in self.party:
-            party.append({
-                "id": h.id, "name": h.name, "race": h.race, "cls": h.cls, "trait": h.trait, "level": h.level,
-                "xp": h.xp, "xp_next": xp_for_next(h.level), "hp": max(0, h.hp), "max_hp": h.max_hp,
-                "mana": h.mana, "max_mana": h.max_mana, "gold": h.gold, "stats": h.stats, "ac": r.ac(h),
-                "weapon": h.weapon, "armor": h.armor, "trinket": h.trinket and h.trinket["name"],
-                "potions": h.potions, "condition": h.condition(), "blessed": h.blessed,
-                "kills": h.tally.get("kills", 0), "days": self.day - h.joined_day,
-                "nat20": h.tally.get("nat20", 0), "nat1": h.tally.get("nat1", 0),
-            })
         w = self.world
+        x0, y0, tiles = w.window(self.pos[0], self.pos[1], 48, 28)
         seen_locs = [{"id": l["id"], "name": l["name"], "kind": l["kind"], "x": l["x"], "y": l["y"],
-                      "deaths": l["deaths"], "visits": l["visits"], "history": l["history"][-3:]}
-                     for l in w.locations.values() if w.seen[l["y"]][l["x"]]]
-        letter = {"water": "w", "plains": "p", "forest": "f", "hills": "h", "mountain": "m"}
-        tiles = ["".join(letter[t] if w.seen[y][x] else " " for x, t in enumerate(row)) for y, row in enumerate(w.terrain)]
+                      "deaths": l["deaths"], "visits": l["visits"], "port": l.get("port"),
+                      "history": l["history"][-3:]}
+                     for l in w.nearby(self.pos[0], self.pos[1], 30) if w.is_seen(l["x"], l["y"])]
         site = w.locations.get(self.loc_id)
-        scene = site["kind"] if site else w.terrain_at(*self.pos)
+        at_sea = w.is_water(*self.pos)
+        scene = site["kind"] if site else ("sea" if at_sea else w.terrain_name(*self.pos))
         names = self.cfg["sim"]["speed_names"]
+        q = self.quest
         self.public = {
             "tick": self.tick, "day": self.day, "time": self.clock(), "night": self.is_night(),
             "phase": self.phase, "phase_text": self.phase_text(), "location": loc and loc["name"],
-            "pos": self.pos, "party": party, "party_no": self.party_no, "recruits": len(self.recruits),
-            "quest": self.quest and {k: self.quest.get(k) for k in ("title", "difficulty", "idx", "giver", "status",
-                                                                    "kind", "gold", "story")}
-                     | {"steps": len(self.quest["steps"]), "plan": self.quest["steps"],
-                        "site": w.locations[self.quest["site_id"]]["name"],
-                        "town": w.locations.get(self.quest.get("town_id"), {}).get("name")},
-            "tiles": tiles, "path": self.path[:80], "dest_id": self.dest_id, "loc_id": self.loc_id,
+            "pos": self.pos, "party": [self.hero_public(h) for h in self.party], "party_no": self.party_no,
+            "recruits": len(self.recruits),
+            "quest": q and {k: q.get(k) for k in ("title", "difficulty", "idx", "giver", "status", "kind", "gold", "story")}
+                     | {"steps": len(q["steps"]), "plan": q["steps"],
+                        "site": w.locations[q["site_id"]]["name"] if q.get("site_id") else "uncharted waters",
+                        "town": w.locations.get(q.get("town_id"), {}).get("name")},
+            "origin": [x0, y0], "tiles": tiles, "path": self.path[:120], "dest_id": self.dest_id,
+            "dest_pos": self.dest_pos, "loc_id": self.loc_id, "at_sea": at_sea, "terrain": w.terrain_name(*self.pos),
+            "region": self.region(), "ship": self.ship,
             "scene": scene, "speed": names[min(self.speed, len(names) - 1)], "saga": self.saga[-8:][::-1],
             "combat": self.combat and {"round": self.combat["round"], "label": self.combat["label"],
-                                       "monsters": [{k: m[k] for k in ("name", "kind", "glyph", "hp", "max_hp", "level", "boss")}
+                                       "fx": self.combat.get("fx", []), "boss_intro": self.combat.get("boss_intro"),
+                                       "monsters": [{k: m.get(k) for k in ("id", "name", "kind", "hp", "max_hp", "level",
+                                                                            "boss", "abilities", "conds", "art", "pal")}
                                                     for m in self.combat["monsters"]]},
-            "map": self.world.ascii(self.pos), "locations": seen_locs,
+            "locations": seen_locs, "landmasses": [{k: m[k] for k in ("id", "name", "kind", "center", "day")}
+                                                   for m in w.landmasses[-12:]],
             "ticker": self.ticker[-14:], "highlights": self.highlights[-6:], "totals": self.totals,
-            "records": self.records, "memorial": self.memorial[-12:][::-1], "modifiers": self.world.modifiers,
+            "records": self.records, "memorial": self.memorial[-14:][::-1], "modifiers": w.modifiers,
             "difficulty": self.difficulty, "pending": [p["kind"] for p in self.pending],
-            "last_input": self.last_input, "nemeses": self.world.nemeses[-5:],
-            "killers": sorted(self.killers.items(), key=lambda kv: -kv[1])[:5],
+            "last_input": self.last_input, "nemeses": w.nemeses[-6:],
+            "relics": [{k: r.get(k) for k in ("name", "holder", "where", "lore")} for r in w.relics],
+            "killers": sorted(self.killers.items(), key=lambda kv: -kv[1])[:5], "display": self.display,
+            "world_version": w.version,
         }
+
+    def world_map(self):
+        """Everything the heroes have ever seen, for the full-screen map view. Cached by world.version."""
+        w = self.world
+        if self.world_public.get("version") == w.version:
+            return self.world_public
+        locs = [{"id": l["id"], "name": l["name"], "kind": l["kind"], "x": l["x"], "y": l["y"], "port": l.get("port"),
+                 "deaths": l["deaths"]} for l in w.locations.values() if w.is_seen(l["x"], l["y"])]
+        self.world_public = {"version": w.version, "cw": CW, "ch": CH, "chunks": w.seen_chunks(), "locations": locs,
+                             "relics": [{"name": r["name"], "where": r.get("where")} for r in w.relics],
+                             "landmasses": [{k: m[k] for k in ("id", "name", "kind", "center", "size", "day", "by")}
+                                            for m in w.landmasses]}
+        return self.world_public

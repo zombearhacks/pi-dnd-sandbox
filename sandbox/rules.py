@@ -50,6 +50,13 @@ class Hero:
     joined_day: int = 0
     party_no: int = 1
     tally: dict = field(default_factory=dict)
+    conds: dict = field(default_factory=dict)      # condition -> rounds left (poisoned, stunned, ...)
+    relic: dict | None = None
+    story: dict = field(default_factory=dict)      # backstory: origin, background, motive, flaw, quirk, secret
+    goal: dict | None = None                       # a personal quest
+    titles: list = field(default_factory=list)     # earned epithets, newest last
+    bonds: dict = field(default_factory=dict)      # other hero id (str) -> score; + friends, - rivals
+    journal: list = field(default_factory=list)    # this hero's big moments
 
     @property
     def alive(self):
@@ -58,6 +65,13 @@ class Hero:
     @property
     def standing(self):
         return self.status not in ("down", "dead")
+
+    @property
+    def title(self):
+        return f"{self.name} {self.titles[-1]}" if self.titles else self.name
+
+    def note(self, day, text):
+        self.journal = (self.journal + [f"D{day}: {text}"])[-30:]
 
     def condition(self):
         if self.status in ("down", "dead"):
@@ -86,6 +100,11 @@ class Monster:
     dice: str
     boss: bool = False
     nemesis: int | None = None
+    abilities: list = field(default_factory=list)
+    conds: dict = field(default_factory=dict)
+    used: dict = field(default_factory=dict)
+    art: str = "humanoid"
+    pal: dict = field(default_factory=dict)
 
     @property
     def standing(self):
@@ -107,6 +126,8 @@ class Rules:
         sources = [self.c.races[hero.race].get("effects", {})]
         if hero.trinket:
             sources.append(hero.trinket.get("effects", {}))
+        if hero.relic:
+            sources.append(hero.relic.get("effects", {}))
         for src in sources:
             for k, v in src.items():
                 out[k] = min(out.get(k, 20), v) if k == "crit_range" else out.get(k, 0) + v
@@ -114,15 +135,19 @@ class Rules:
 
     def ac(self, hero):
         k = self.klass(hero)
-        return k["armor"] + min(mod(hero.stats["dex"]), k["dex_cap"]) + hero.armor.get("bonus", 0)
+        base = k["armor"] + min(mod(hero.stats["dex"]), k["dex_cap"]) + hero.armor.get("bonus", 0)
+        return base + self.effects(hero).get("ac", 0) - (3 if hero.conds.get("restrained") else 0)
 
     def attack_bonus(self, hero, stat=None):
         stat = stat or self.klass(hero)["primary"]
-        return prof(hero.level) + mod(hero.stats[stat]) + hero.weapon.get("bonus", 0)
+        return prof(hero.level) + mod(hero.stats[stat]) + hero.weapon.get("bonus", 0) - self.fear(hero)
 
     def damage_bonus(self, hero, stat=None):
         stat = stat or self.klass(hero)["primary"]
-        return max(0, mod(hero.stats[stat])) + hero.weapon.get("bonus", 0)
+        return max(0, mod(hero.stats[stat])) + hero.weapon.get("bonus", 0) + self.effects(hero).get("dmg", 0)
+
+    def fear(self, hero):
+        return 2 if hero.conds.get("frightened") else 0
 
     def skill_bonus(self, hero, stat):
         return mod(hero.stats[stat]) + hero.level // 2 + self.effects(hero).get("keen", 0)

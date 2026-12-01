@@ -1,6 +1,8 @@
 # Ability kinds: attack (weapon hit, extra dice), spell (auto-scaling damage, uses mana),
 # aoe (hits `targets` enemies), heal (lowest ally), heal_self, drain (damage + heal self), bless (ally buff)
 # cost = mana; uses = per combat (0 = unlimited). `stat` is the scaling stat.
+# rider = a condition the hit can inflict on a monster (stunned, poisoned, burning, frightened, restrained),
+# rider_chance = odds per hit (default 0.35).
 
 [fighter]
 hit_die = 10
@@ -42,6 +44,7 @@ weapon = { name = "Dagger", dice = "1d6" }
 mana_per_level = 0
 abilities = [
   { name = "Sneak Attack", kind = "attack", dice = "2d6", stat = "dex", uses = 0, min_level = 1 },
+  { name = "Poisoned Blade", kind = "attack", dice = "1d6", stat = "dex", uses = 2, min_level = 4, rider = "poisoned", rider_chance = 0.7 },
   { name = "Assassinate", kind = "attack", dice = "6d6", stat = "dex", uses = 1, min_level = 9 },
 ]
 
@@ -73,7 +76,8 @@ mana_per_level = 3
 mana_stat = "int"
 abilities = [
   { name = "Magic Missile", kind = "spell", dice = "3d4", stat = "int", cost = 1, min_level = 1 },
-  { name = "Fireball", kind = "aoe", dice = "6d6", stat = "int", targets = 4, cost = 5, min_level = 5 },
+  { name = "Fireball", kind = "aoe", dice = "6d6", stat = "int", targets = 4, cost = 5, min_level = 5, rider = "burning", rider_chance = 0.3 },
+  { name = "Hold Monster", kind = "spell", dice = "1d4", stat = "int", cost = 4, min_level = 8, rider = "stunned", rider_chance = 0.6 },
   { name = "Chain Lightning", kind = "aoe", dice = "8d8", stat = "int", targets = 4, cost = 9, min_level = 11 },
 ]
 
@@ -106,6 +110,7 @@ mana_per_level = 3
 mana_stat = "int"
 abilities = [
   { name = "Chill Touch", kind = "drain", dice = "1d10", stat = "int", cost = 1, min_level = 1 },
+  { name = "Dread Visage", kind = "spell", dice = "1d6", stat = "int", cost = 2, min_level = 4, rider = "frightened", rider_chance = 0.6 },
   { name = "Blight", kind = "spell", dice = "8d8", stat = "int", cost = 5, min_level = 7 },
   { name = "Circle of Death", kind = "aoe", dice = "8d6", stat = "int", targets = 4, cost = 9, min_level = 11 },
 ]
@@ -124,4 +129,70 @@ abilities = [
   { name = "Vicious Mockery", kind = "spell", dice = "1d6", stat = "cha", cost = 0, min_level = 1 },
   { name = "Inspire", kind = "bless", dice = "1d6", stat = "cha", cost = 1, min_level = 1 },
   { name = "Healing Word", kind = "heal", dice = "1d8", stat = "cha", cost = 1, min_level = 2 },
+]
+
+[paladin]
+hit_die = 10
+primary = "str"
+secondary = "cha"
+threat = 3
+armor = 17
+dex_cap = 0
+weapon = { name = "Warhammer", dice = "1d10" }
+mana_per_level = 1
+mana_stat = "cha"
+abilities = [
+  { name = "Lay on Hands", kind = "heal", dice = "3d8", stat = "cha", uses = 1, min_level = 1 },
+  { name = "Divine Smite", kind = "attack", dice = "2d8", stat = "str", cost = 2, min_level = 2, rider = "burning", rider_chance = 0.25 },
+  { name = "Turn the Unholy", kind = "aoe", dice = "2d10", stat = "cha", targets = 3, cost = 4, min_level = 7, rider = "frightened", rider_chance = 0.5 },
+]
+
+[druid]
+hit_die = 8
+primary = "wis"
+secondary = "con"
+threat = 2
+armor = 13
+dex_cap = 2
+weapon = { name = "Sickle", dice = "1d6" }
+mana_per_level = 2
+mana_stat = "wis"
+abilities = [
+  { name = "Thornwhip", kind = "spell", dice = "1d8", stat = "wis", cost = 0, min_level = 1 },
+  { name = "Entangle", kind = "aoe", dice = "1d6", stat = "wis", targets = 3, cost = 2, min_level = 2, rider = "restrained", rider_chance = 0.6 },
+  { name = "Healing Spring", kind = "heal_all", dice = "2d8", stat = "wis", cost = 5, min_level = 5 },
+  { name = "Call Lightning", kind = "aoe", dice = "6d8", stat = "wis", targets = 3, cost = 7, min_level = 9, rider = "stunned", rider_chance = 0.2 },
+]
+
+[monk]
+hit_die = 8
+primary = "dex"
+secondary = "wis"
+threat = 2
+armor = 13
+dex_cap = 5
+weapon = { name = "Fists", dice = "1d8" }
+mana_per_level = 1
+mana_stat = "wis"
+abilities = [
+  { name = "Flurry of Blows", kind = "attack", dice = "2d6", stat = "dex", uses = 0, min_level = 1 },
+  { name = "Stunning Strike", kind = "attack", dice = "1d8", stat = "dex", cost = 2, min_level = 5, rider = "stunned", rider_chance = 0.5 },
+  { name = "Wholeness of Body", kind = "heal_self", dice = "3d8", stat = "wis", uses = 1, min_level = 6 },
+]
+
+[warlock]
+hit_die = 8
+primary = "cha"
+secondary = "con"
+threat = 1
+armor = 12
+dex_cap = 5
+weapon = { name = "Pact Dagger", dice = "1d4" }
+mana_per_level = 2
+mana_stat = "cha"
+abilities = [
+  { name = "Eldritch Blast", kind = "spell", dice = "1d10", stat = "cha", cost = 0, min_level = 1 },
+  { name = "Hex", kind = "spell", dice = "1d6", stat = "cha", cost = 1, min_level = 2, rider = "frightened", rider_chance = 0.4 },
+  { name = "Void Rift", kind = "aoe", dice = "7d8", stat = "cha", targets = 4, cost = 8, min_level = 10 },
+  { name = "Devour Soul", kind = "drain", dice = "4d10", stat = "cha", cost = 4, min_level = 13 },
 ]

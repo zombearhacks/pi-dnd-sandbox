@@ -1,0 +1,80 @@
+# Hero backstories. Each new hero draws one of each. {town} is a real town in the world, {relation} from quests.toml.
+far_origins = ["the Salt Wastes", "a river barge", "a lighthouse at the end of the world", "a monastery in the clouds", "a debtors' prison",
+  "a travelling circus", "a whaling ship", "a village that no longer exists", "the sewers of a great city", "a hermit's cave",
+  "a noble house in exile", "the frozen north", "a pirate cove", "a sunken city's last dry tower", "an orphanage run by nuns",
+  "a mercenary camp", "a druid grove", "a smugglers' den", "the court of a mad king", "a mining town swallowed by the earth"]
+
+backgrounds = ["soldier", "acolyte", "sailor", "noble exile", "street urchin", "scholar", "farmhand", "hermit", "guild artisan",
+  "outlander", "entertainer", "smuggler", "bounty hunter", "shipwright", "gravedigger", "herbalist", "disgraced knight",
+  "fisher", "cartographer", "runaway heir", "temple guard", "pit fighter", "beekeeper", "ex-cultist"]
+
+motives = ["to pay off a crushing debt", "to find their missing {relation}", "to prove a disapproving family wrong",
+  "to earn enough to buy back the family farm", "to atone for a death they caused", "for the songs they'll sing about it",
+  "because a prophecy named them, and they hate that", "to outrun a past that keeps catching up", "to map the edge of the world",
+  "to find a cure for a sickness in their blood", "because they were bored to tears", "to avenge their old company",
+  "to fund an orphanage back home", "for love of someone who doesn't know they exist", "to see the sea monsters with their own eyes",
+  "because a talking crow told them to", "to win back a lost title", "to bury their mentor properly"]
+
+flaws = ["can't resist a wager", "trusts no one", "drinks too much", "is afraid of the dark", "boasts constantly", "gets seasick",
+  "picks fights with anyone taller", "steals things they don't need", "freezes at the sight of blood", "falls in love weekly",
+  "lies when the truth would do", "holds grudges for decades", "cannot swim", "talks to their weapon", "is terrified of spiders",
+  "never retreats, even when they should", "hoards every coin", "can't keep a secret"]
+
+quirks = ["hums sea shanties", "names every weapon", "collects teeth", "keeps a diary in code", "always eats first",
+  "carves little wooden animals", "prays to a god no one has heard of", "never takes off their hat", "counts their steps",
+  "tells the same three jokes", "feeds every stray cat", "sleeps with one eye open", "speaks in rhyme when nervous",
+  "keeps a pressed flower from home", "whistles before every fight", "writes letters they never send"]
+
+secrets = ["is secretly of royal blood", "once served a dark cult", "is wanted in three kingdoms", "faked their own death once",
+  "can hear the dead whisper", "owes a fae lord a favor", "was raised by wolves, briefly", "sold their shadow and misses it",
+  "is not entirely human", "buried a treasure they can't find again", "has a twin no one knows about",
+  "has never actually been in a fight before this", "is writing a scandalous memoir", "carries a letter they've never opened"]
+
+# Personal goals, weighted per background. kind: slay (target monster kind), kills, gold, level, discover (landmasses),
+# sail (leagues at sea), relic, bosses. {target}/{n} fill in.
+goals = [
+  { kind = "slay", text = "slay a {target}", bg = ["soldier", "disgraced knight", "bounty hunter", "pit fighter", "temple guard"] },
+  { kind = "kills", text = "put {n} monsters in the ground", n = [50, 120, 250], bg = ["soldier", "pit fighter", "outlander"] },
+  { kind = "gold", text = "amass {n} gold", n = [2000, 6000, 15000], bg = ["street urchin", "smuggler", "guild artisan", "runaway heir", "noble exile"] },
+  { kind = "level", text = "become a level {n} hero", n = [8, 12, 16], bg = ["acolyte", "scholar", "farmhand", "beekeeper"] },
+  { kind = "discover", text = "set foot on {n} uncharted lands", n = [1, 2, 4], bg = ["sailor", "cartographer", "outlander", "fisher", "shipwright"] },
+  { kind = "sail", text = "sail {n} leagues of open sea", n = [100, 300, 800], bg = ["sailor", "fisher", "shipwright", "smuggler"] },
+  { kind = "relic", text = "claim a legendary relic", bg = ["scholar", "noble exile", "ex-cultist", "hermit", "runaway heir"] },
+  { kind = "bosses", text = "bring down {n} legendary foes", n = [5, 15, 30], bg = ["disgraced knight", "bounty hunter", "entertainer"] },
+]
+slay_targets = ["ogre", "troll", "wyvern", "giant", "hydra", "vampire", "dragon", "lich", "kraken", "demon", "sea serpent", "minotaur", "chimera", "frost dragon"]
+
+# Earned epithets: shown after the hero's name. tally = a key in the hero's tally (k:<kind> = kills of that kind).
+epithets = [
+  { title = "the Dragonslayer", tally = "k:dragon", n = 1 },
+  { title = "the Frostbreaker", tally = "k:frost dragon", n = 1 },
+  { title = "Kraken-Bane", tally = "k:kraken", n = 1 },
+  { title = "Wyrm-Ender", tally = "k:elder wyrm", n = 1 },
+  { title = "the Lichbreaker", tally = "k:lich", n = 1 },
+  { title = "Demonbane", tally = "k:demon", n = 3 },
+  { title = "Giant-Feller", tally = "k:giant", n = 3 },
+  { title = "Troll-Burner", tally = "k:troll", n = 8 },
+  { title = "the Serpent-Slayer", tally = "k:sea serpent", n = 2 },
+  { title = "Scourge of Pirates", tally = "k:pirate", n = 20 },
+  { title = "Twice-Risen", tally = "risen", n = 2 },
+  { title = "the Lucky", tally = "nat20", n = 40 },
+  { title = "the Cursed", tally = "nat1", n = 45 },
+  { title = "the Unkillable", tally = "downs", n = 12 },
+  { title = "the Butcher", tally = "kills", n = 250 },
+  { title = "the Mender", tally = "healing", n = 150 },
+  { title = "Far-Sailor", tally = "discoveries", n = 2 },
+  { title = "Goldfist", tally = "gold_earned", n = 25000 },
+  { title = "the Unbowed", tally = "bosses", n = 25 },
+  { title = "Stormrider", tally = "storms", n = 5 },
+  { title = "the Shipwrecked", tally = "wrecks", n = 1 },
+]
+
+retire_lines = ["buys a farm and never touches a sword again", "opens a tavern called the Last Roll", "takes holy orders",
+  "marries the innkeeper", "becomes the town's reeve", "sails off alone and is never seen again", "writes a book of terrible poetry",
+  "trains the next generation of fools", "builds a lighthouse", "retires to breed war-goats"]
+
+bicker = ["{a} and {b} argue about who really landed the killing blow.", "{a} accuses {b} of cheating at dice.",
+  "{a} and {b} nearly come to blows over the last bread roll.", "{a} mocks {b}'s singing. {b} sings louder.",
+  "{a} and {b} spend the evening in icy silence."]
+bond_lines = ["{a} and {b} share a bottle and old stories by the fire.", "{a} teaches {b} a trick with a blade.",
+  "{a} and {b} swear to have each other's backs, always.", "{a} patches up {b}'s armor without being asked."]

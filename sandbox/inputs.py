@@ -2,7 +2,8 @@
 import threading
 
 KEYS = {"e": "encounter", "l": "loot", "b": "bless", "r": "recruit", "k": "smite", "t": "twist",
-        "+": "difficulty_up", "-": "difficulty_down", "n": "night", "d": "day", "m": "motion", "s": "speed"}
+        "+": "difficulty_up", "-": "difficulty_down", "n": "night", "d": "day", "m": "motion", "s": "speed",
+        "v": "view", "w": "storm"}
 
 
 def start_keyboard(engine, stop):
