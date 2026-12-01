@@ -40,8 +40,10 @@ async function getJSON(url) { const r = await fetch(url, { cache: "no-store" });
 if (params.has("panel")) {
   $("godpanel").hidden = false;
   document.querySelectorAll("#godpanel button").forEach((b) =>
-    b.addEventListener("click", () =>
-      fetch("/api/input", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: b.dataset.k }) })));
+    b.addEventListener("click", async () => {
+      const r = await fetch("/api/input", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: b.dataset.k }) });
+      if (r.status === 403) flash("The gods only listen on the home network.");
+    }));
 }
 document.querySelectorAll("#tabs button[data-v]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v, true)));
 $("autobtn").addEventListener("click", () => { auto = !auto; pausedUntil = 0; autoSince = Date.now(); renderTabs(); });

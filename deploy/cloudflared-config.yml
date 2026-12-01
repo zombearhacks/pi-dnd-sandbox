@@ -1,0 +1,8 @@
+# Copy of /etc/cloudflared/config.yml on the Pi (ADR 0006). The credentials JSON is secret and NOT in git.
+# Re-create: cloudflared tunnel login; cloudflared tunnel create pi-dnd; sudo cloudflared service install
+tunnel: 9e403738-ce30-4cee-a23a-6090c21b386c
+credentials-file: /etc/cloudflared/9e403738-ce30-4cee-a23a-6090c21b386c.json
+ingress:
+  - hostname: dnd.mmcclary.dev
+    service: http://localhost:8080
+  - service: http_status:404
