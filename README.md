@@ -16,6 +16,7 @@ python3 tools/balance.py 20000 4       # balance report across 4 seeds
 python3 -m unittest discover -s tests -t .
 ```
 
+- Public (read-only, edge-cached): https://dnd.mmcclary.dev via a Cloudflare Tunnel from the Pi (ADR 0006). God buttons only work from the home network.
 - Tracker: `/` (TV / kiosk: `/?tv` auto-cycles views). God panel: `/?panel=1` (phone). Charts: `/stats.html`.
 - Views: tabs in the header, keys `1`-`6` / `←` `→`, `A` toggles auto-cycle, `↑` `↓` flip heroes. Click any hero to open their spotlight. A `view` input (god panel "📺 TV view", key `v`, or a GPIO button) switches every screen at once.
 - Keyboard (in the terminal, then Enter): `e` monsters, `l` loot, `b` bless, `r` recruit, `k` smite, `t` twist, `w` storm, `+`/`-` difficulty, `n`/`d` night/day, `m` motion, `s` speed, `v` view.
@@ -52,5 +53,6 @@ python3 -m unittest discover -s tests -t .
 ## Docs
 
 - `docs/adr/`: architecture decisions.
-- `deploy/`: systemd units, auto-update from GitHub, kiosk script (P3 drafts, untested on the Pi).
+- `deploy/`: systemd units (sim + 10-min auto-update from GitHub, both live on the Pi), cloudflared tunnel config, kiosk script (unused).
+- `HANDOFF.md`: current state and next steps for a new session.
 - Planning lives in the Obsidian vault: `Coding/Projects/Pi DnD Sandbox/`.

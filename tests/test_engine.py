@@ -168,6 +168,28 @@ class EngineTests(unittest.TestCase):
         e = Engine(CONTENT, Store(path), seed=4)
         self.assertEqual(e.tick, 0)  # started fresh instead of crashing on the old shape
 
+    def test_public_visitors_are_read_only(self):
+        import json as _json
+        import urllib.error
+        import urllib.request
+        from sandbox.server import serve
+        e, path = engine(13)
+        e.save()
+        httpd = serve(e, path, "127.0.0.1", 0)
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        try:
+            post = lambda headers: urllib.request.urlopen(urllib.request.Request(
+                base + "/api/input", data=_json.dumps({"kind": "loot"}).encode(),
+                headers={"Content-Type": "application/json", **headers}))
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                post({"Cf-Connecting-IP": "203.0.113.9"})
+            self.assertEqual(ctx.exception.code, 403)
+            self.assertEqual(post({}).status, 200)  # the home network can still play god
+            r = urllib.request.urlopen(base + "/api/state")
+            self.assertIn("s-maxage=2", r.headers["Cache-Control"])
+        finally:
+            httpd.shutdown()
+
     def test_insights_render(self):
         e, path = engine(8)
         e.simulate(12000)
